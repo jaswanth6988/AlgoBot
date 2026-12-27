@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AlgoBot · Session research</title>
+<style>
+:root{color-scheme:dark;--bg:#0c141e;--panel:#131f2c;--edge:#283746;--text:#e5ecf4;--muted:#a2b3c5;--green:#63e4bf;--red:#ffa294;--blue:#92bdff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,sans-serif}main,header{max-width:1220px;margin:auto;padding:0 32px}header,.flex{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}header{height:76px;border-bottom:1px solid var(--edge)}b{letter-spacing:-.3px}header b{font-size:22px}.mark{display:inline-block;margin-right:10px;vertical-align:-4px}small,.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:1.45px;font-weight:650;color:var(--muted)}header small,.green{color:var(--green)}h1,h2,p{margin:0}h1{font-size:clamp(27px,4vw,38px);line-height:1.35;letter-spacing:-1.3px}h2{font-size:18px;letter-spacing:-.4px}p{color:var(--muted);font-size:14px}.title{margin:32px 0 22px}.title p{margin-top:5px}.tabs{display:flex;gap:4px;flex-wrap:wrap}button,select,input{font:inherit;color:inherit;background:#172738;border:1px solid var(--edge);border-radius:7px;padding:8px 12px}button,select{cursor:pointer}button:hover,button[aria-pressed=true]{background:#21463f;color:var(--green);border-color:#398470}.banner{border-left:3px solid #edc37e;background:#242626;padding:13px 18px;border-radius:3px;color:#f2d49e;font-size:14px}section{background:var(--panel);border:1px solid var(--edge);border-radius:13px;margin:16px 0;padding:21px 23px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:19px 0}.grid div{border-right:1px solid var(--edge)}.grid div:last-child{border:0}.grid strong{display:block;font-size:26px;letter-spacing:-1px;font-weight:600;font-variant-numeric:tabular-nums}.red{color:var(--red)}.blue{color:var(--blue)}svg{display:block;width:100%}#curve{height:260px}#plot{position:relative;margin:8px -4px 0}#hover{position:absolute;top:4px;pointer-events:none;padding:4px 10px;background:#081017;border-radius:5px;font-size:12px}.scroll{overflow:auto}table{width:100%;font-size:14px;white-space:nowrap;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{padding:11px 12px;text-align:right;border-bottom:1px solid var(--edge)}th{color:var(--muted);font-weight:500}th:first-child,td:first-child{text-align:left;padding-left:4px}tr.active{background:#193532}tr:last-child td{border:0}td button{padding:3px 8px;border:0;background:transparent;text-align:left}#log{max-height:390px}#log th{position:sticky;top:0;background:var(--panel)}footer{padding:8px 0 36px}summary{cursor:pointer}details p{margin:10px 0}.key{font-size:13px}.key span{margin-right:14px}#desc{margin-top:8px}label{color:var(--muted);font-size:14px}#filters{display:flex;gap:8px;flex-wrap:wrap}#filters input{max-width:156px}a{color:var(--green)}@media(max-width:750px){main,header{padding:0 14px}section{padding:16px 12px}.grid{grid-template-columns:1fr 1fr}.grid div:nth-child(2){border:0}button,select{padding:7px;font-size:13px}header small{font-size:10px}.title{margin-top:20px}#curve{height:210px}td,th{padding:9px 7px}.grid strong{font-size:22px}}
+</style></head><body>
+<header><b><span class="mark"><svg width="30" height="25" viewBox="0 0 32 26"><path d="M1 23L12 3l5 10 5-9 9 19H20l-3-6-3 6Z" stroke="#63e4bf" stroke-width="2.5" fill="none"/></svg></span>AlgoBot</b><small>Paper only &nbsp; / &nbsp; IST</small></header>
+<main>
+<div class="flex title"><div><small id="title"></small><h1>Intraday results</h1><p id="dates"></p></div><div class="tabs" id="markets"></div></div>
+<div class="banner" id="warning"></div>
+<section><div class="flex"><h2>Portfolio return</h2><label>Method &nbsp; <select id="method"></select></label></div>
+<div class="grid" id="metrics"></div>
+<div class="key"><span class="green" id="selected"></span><span class="blue">··· Opening range</span></div>
+<div id="plot"><svg id="curve" role="img" aria-label="Cumulative simulated return by session"></svg><div id="hover" hidden></div></div>
+<p id="desc"></p><p id="ci"></p></section>
+<section><div class="flex"><h2>Method comparison</h2><p id="assume"></p></div>
+<div class="scroll"><table><thead><tr><th>Method</th><th>Trades</th><th>Win rate</th><th>Avg / trade</th><th>Max drawdown</th><th>Net return</th></tr></thead><tbody id="compare"></tbody></table></div>
+</section>
+<section><div class="flex"><h2>Decision journal</h2><div id="filters"><select id="side" aria-label="Side"><option>All sides</option><option>LONG</option><option>SHORT</option></select><input id="filter" placeholder="YYYY-MM" aria-label="Filter by date"><button id="export">Export CSV ↓</button></div></div>
+<p id="hint"></p><div class="scroll" id="log"><table><thead id="cols"></thead><tbody id="body"></tbody></table></div></section>
+<footer><details><summary>Reading the results</summary>
+<p>The chart compounds daily paper returns with idle sessions earning zero. One basis point (bp) is 0.01%. Exposure is fractional and capped at 1×. Points are price differences before costs. These are index simulations when the input is an index. Neither the index nor its price moves represent an executable option or futures trade.</p>
+<p>Signal times mark a completed candle. Entry uses the next open after a full five-minute delay. Exit times label the bar containing the exit. Both levels touched in one bar count as a stop first. The journal shows the initial stop. An exit can be worse after a gap.</p>
+<p>Ridge estimates net returns in multiples of initial stop distance (R). The guarded filter can reject all trades. A blank interval means insufficient observations. Each market is a separate test. Several methods share the same signals, so these comparisons are correlated.</p></details></footer>
+</main><script>
+const payload=/*DATA*/;
+const $=id=>document.getElementById(id), entries=Object.entries, fmt=(x,s='')=>x==null?'—':Number(x).toFixed(2)+s, pct=x=>fmt(x,'%'), color=x=>x<0?'red':x>0?'green':'';
+let market=Object.keys(payload.runs)[0], method='Ridge', displayed=[];
+const desc={'Opening range':'First close outside the opening 15-minute range from 09:45 to 13:30.','Continuation':'Follow an unusual break confirmed by VWAP or a time average.','Reversal':'Take the opposite side of the same unusual break.','Gap fade':'Trade against a large gap after a partial retracement in the first 15 minutes.','Ridge':'The model selects continuation or reversal when estimated net return reaches 0.12R.','Guarded':'Accept model trades only after enough prior paper trades show positive net performance.'};
+$('title').textContent=payload.title;
+for(const name of Object.keys(payload.runs)){const b=document.createElement('button');b.textContent=name;b.onclick=()=>{market=name;render()};$('markets').append(b)}
+for(const k of Object.keys(desc))$('method').add(new Option(k,k));
+$('method').onchange=e=>{method=e.target.value;render()};
+function chart(){
+ const r=payload.runs[market],a=r.metrics[method].curve,b=r.metrics['Opening range'].curve,svg=$('curve'),w=svg.clientWidth,h=svg.clientHeight,L=53,R=w-12,H=h-32;
+ const lo=Math.min(-.25,...a,...b),hi=Math.max(.25,...a,...b),x=i=>L+(R-L)*(i+1)/a.length,y=v=>10+(hi-v)/(hi-lo)*(H-10);
+ let lines='';
+ for(let i=0;i<=4;i++){let v=lo+(hi-lo)*i/4;lines+='<path stroke="#283746" d="M'+L+' '+y(v)+'H'+R+'"/><text x="1" y="'+(y(v)+4)+'">'+v.toFixed(1)+'%</text>'}
+ lines+='<path stroke="#687787" d="M'+L+' '+y(0)+'H'+R+'"/>';
+ for(let i=0;i<=(w>550?5:2);i++){let j=Math.round((a.length-1)*i/(w>550?5:2));lines+='<text text-anchor="'+(i===0?'start':j===a.length-1?'end':'middle')+'" x="'+x(j)+'" y="'+(h-6)+'">'+r.days[j].slice(0,7)+'</text>'}
+ const path=v=>'M'+L+' '+y(0)+' '+v.map((n,i)=>x(i).toFixed(1)+','+y(n).toFixed(2)).join(' ');
+ svg.innerHTML='<g font-size="11" fill="#a2b3c5">'+lines+'</g><path stroke="#92bdff" fill="none" stroke-dasharray="4 4" d="'+path(b)+'"/><path stroke="#63e4bf" stroke-width="2.3" fill="none" d="'+path(a)+'"/><circle id="dot" r="4" fill="#63e4bf" visibility="hidden"/>';
+ $('hover').hidden=true;
+ svg.onpointermove=e=>{const j=Math.min(a.length-1,Math.max(0,Math.round((e.clientX-svg.getBoundingClientRect().left-L)/(R-L)*a.length)-1));$('dot').setAttribute('cx',x(j));$('dot').setAttribute('cy',y(a[j]));$('dot').setAttribute('visibility','visible');$('hover').textContent=r.days[j]+'  ·  '+pct(a[j]);$('hover').style.left=Math.min(w-156,x(j)+10)+'px';$('hover').hidden=false};
+ svg.onpointerleave=()=>{$('hover').hidden=true;$('dot').setAttribute('visibility','hidden')};
+}
+function journal(){
+ const r=payload.runs[market],notes=method==='Guarded',rows=notes?r.notes:r.trades[method];
+ displayed=rows.filter(t=>t.day.startsWith($('filter').value.trim())&&(!$('side').selectedIndex||t.side===$('side').value)).reverse();
+ $('hint').textContent=displayed.length+(notes?' sessions · Model estimates show continuation and reversal in R.':' simulated trades · All prices in input units.');
+ const keys=notes?['Date','Signal','Action','Trend R','Fade R','Outcome or reason']:['Date','Side','Signal','Entry time','Entry','Stop','Target','Exit bar','Exit','Points','Net bp','Reason'];
+ $('cols').innerHTML='<tr>'+keys.map(k=>'<th>'+k+'</th>').join('')+'</tr>';
+ $('body').innerHTML=displayed.map(t=>'<tr>'+(notes?[t.day,t.signal||'—',t.side||'WAIT',fmt(t.scores?.[0]),fmt(t.scores?.[1]),t.reason]:[t.day,t.side,t.signal,t.entry_time,fmt(t.entry),fmt(t.initial_stop),fmt(t.target),t.exit_bar,fmt(t.exit),fmt(t.points),fmt(t.bp),t.reason]).map((v,i)=>'<td class="'+(!notes&&i===10?color(t.bp):'')+'">'+v+'</td>').join('')+'</tr>').join('')||'<tr><td colspan="12">No matching rows.</td></tr>';
+ $('log').scrollTop=0;
+}
+function render(){
+ const r=payload.runs[market],m=r.metrics[method],g=r.metrics.Guarded;
+ $('method').value=method;
+ for(const b of $('markets').children)b.setAttribute('aria-pressed',b.textContent===market);
+ $('dates').textContent=r.days[0]+' – '+r.days.at(-1)+'   ·   '+r.days.length+' sessions   ·   '+r.training+' earlier sessions';
+ $('warning').textContent=(market==='SYNTHETIC'?'Generated prices for software checks only. ':'')+(g.n?'Guarded mode accepted '+g.n+' paper trades.':'Guarded mode stayed in cash. No trades passed its checks.')+' No real orders. '+(market==='SYNTHETIC'?'':'Index signals do not measure derivatives returns.');
+ $('selected').textContent='━ '+method;
+ $('metrics').innerHTML=[['Net return',pct(m.net),color(m.net)],['Max drawdown',pct(m.dd),''],['Win rate',pct(m.win),''],['Closed trades',m.n,'']].map(([n,v,c])=>'<div><small>'+n+'</small><strong class="'+c+'">'+v+'</strong></div>').join('');
+ $('desc').textContent=desc[method];$('assume').textContent=r.cost+' bp per side · '+r.risk+' bp risk budget';
+ $('ci').textContent=m.ci?'95% block bootstrap interval for mean daily return: '+fmt(m.ci[0])+' to '+fmt(m.ci[1])+' bp.':'';
+ $('compare').innerHTML=entries(r.metrics).map(([k,v])=>'<tr class="'+(method===k?'active':'')+'"><td><button>'+k+'</button></td><td>'+v.n+'</td><td>'+pct(v.win)+'</td><td>'+fmt(v.avg,' bp')+'</td><td>'+pct(v.dd)+'</td><td class="'+color(v.net)+'">'+pct(v.net)+'</td></tr>').join('');
+ for(const b of $('compare').querySelectorAll('button'))b.onclick=()=>{method=b.textContent;render()};
+ chart();journal();
+}
+$('filter').oninput=journal;$('side').onchange=journal;window.onresize=chart;
+$('export').onclick=()=>{let s=Array.from($('log').querySelectorAll('tr')).map(row=>Array.from(row.cells).map(c=>c.textContent).join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/csv'}));a.download=market+'-'+method+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+render();
+</script></body></html>
