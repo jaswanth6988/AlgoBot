@@ -1,0 +1,1 @@
+"""AlgoBot desktop research workspace."""

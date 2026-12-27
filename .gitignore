@@ -12,3 +12,8 @@ data/
 out/
 private/
 .DS_Store
+
+build/
+dist/
+*.spec
+*.sqlite3*

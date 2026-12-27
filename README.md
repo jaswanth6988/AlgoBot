@@ -1,64 +1,54 @@
-# AlgoBot
+# AlgoBot Desktop
 
-A five-minute, paper-only research bot for NIFTY 50, NIFTY BANK and SENSEX. It estimates whether to follow or fade an unusual intraday move, sets the simulated exposure, tracks a stop and a target, and can wait. It never sends an order.
+A local, native Python application for researching Indian index signals and running a forward paper journal. It never routes broker orders. No GPT API, Docker or web server is required.
 
-**Current finding — stay in cash.** In the 2024–25 index replay, the learned model lost money on all three indices at the assumed 3 basis points per side. The stricter Guarded rule accepted no trades. No profitable strategy was established. See [the test record](RESULTS.md).
+![AlgoBot desktop running the NIFTY 50 holdout](docs/desktop.png)
 
-## Run on Windows
+## Start on Windows
 
-Install Python 3.11 or 3.12 with the Windows Python launcher. Download the repo ZIP, extract it and double-click **Start.cmd**. The launcher builds a virtual environment and installs NumPy. Pick 1 for a generated-data smoke test, 2 for the public history benchmark, or 3 for INDstocks NIFTY 50 paper monitoring. The first install and the benchmark download require internet access.
+1. Install 64-bit Python 3.11 or 3.12 from [python.org](https://www.python.org/downloads/windows/) with the Python launcher and Tcl/Tk.
+2. [Download the ZIP](https://github.com/jaswanth6988/AlgoBot/archive/refs/heads/main.zip) and extract the entire folder.
+3. Double-click **Start.cmd**. The launcher creates a virtual environment, installs NumPy and opens the desktop. Internet access is needed for the first installation.
+4. Select a market. Click a method in **Performance** to compare its net return or drawdown with **All nights**. Move the pointer over the chart for daily values. Switch between the earlier selection period and the later holdout.
 
-Equivalent PowerShell commands from the extracted folder:
+To build a local Windows executable, run **BuildWindows.cmd** after setup. Keep the full dist/AlgoBot folder together. The packaging recipe has not been tested on Windows. No prebuilt executable is distributed.
 
-```powershell
-py -3 -m venv .venv
-.\.venv\Scripts\python -m pip install -r requirements.txt
-.\.venv\Scripts\python -m algo demo --open
-.\.venv\Scripts\python -m algo benchmark --open
-.\.venv\Scripts\python -m unittest discover -s tests -v
+On Linux or macOS with Tk available, run from the extracted folder:
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m desk
 ```
 
-On macOS or Linux, use `python3 -m venv .venv` and `.venv/bin/python`. Commands below assume your environment is active. Run each from the repo root.
+## Work with data
 
-- **AlgoBot.html** opens offline. Choose an index and method, then filter the decision journal by date or side. Guarded shows skipped sessions too. The initial chart shows Ridge so you can inspect rejected ideas.
-- **trades.csv** contains every completed comparison trade. Never add returns across methods or instruments as if they were independent.
-- **Review.md** is a small aggregate report and a review prompt you can give to ChatGPT. Review before sharing. Nothing is sent automatically. NumPy fits a two-output ridge regression locally. There is no language model, API key or remote inference in the decision loop.
-- Outputs are written under `out/<command>/`. Use a different `--out` per experiment to keep both runs.
+- **Performance** starts offline with the bundled research summaries. The price histories come from third-party archives. Signals, costs and returns are simulated. No generated demo prices are used in these summaries.
+- **Run a study** downloads the pinned one-minute GitHub archives, verifies their Git blob IDs and rebuilds five-minute candles. Previously checked files are cached locally and verified again. A changed snapshot fails closed. Rebuild to see prices and individual trade records. A new study can take a few minutes.
+- **Session journal** shows daily realized returns for bundled summaries. Once a study completes, select a trade to see its times, exposure, rule and price move. The CSV button exports all methods for the current study, regardless of the date filter.
+- **Forecast audit** compares the model with a moving majority-class baseline and shows how often predicted probabilities matched outcomes. It scores every eligible overnight forecast. The strategy win rate counts only executed paper signals.
+- **Import a CSV** through Run a study. Use the exact header `time,open,high,low,close,volume` and 75 consecutive five-minute bar opens from 09:15 to 15:25 IST. Example timestamp format is `2025-01-02T09:15:00+05:30`. Use 0 if volume is unavailable. Include 20 earlier sessions for sizing and at least 180 for the model. Exclude today and future dates. The date range is inclusive. No interpolation or corporate-action adjustments are performed.
+- **Saved runs** reopen by double-clicking. Settings, derived records and input fingerprints live in a local SQLite database in out/desk. The raw archive cache is in out/desk/raw. Nothing is uploaded by the app. Treat local records as private. Keep a backup before changing folders.
 
-## INDmoney data
+## Read-only INDstocks monitoring
 
-Obtain a fresh access token from the [INDstocks API dashboard](https://www.indmoney.com/algo-trading). Enter it only in the hidden local terminal prompt. A process-level INDSTOCKS_TOKEN variable also works. Do not put the token in code, command arguments, messages or committed files. [Tokens expire at 07:00 IST the following day](https://api-docs.indstocks.com/faq/). The client allows four market-data GET paths and declines redirects. It never calls an account or trading endpoint.
+Select one index, open **Paper monitor**, then **Connect locally**. Enter a current [INDstocks access token](https://www.indmoney.com/algo-trading) in the masked prompt only. Never post one in chat or add it to Git. It is held in memory and sent only to the broker's approved market-data paths. [Broker documentation](https://api-docs.indstocks.com/faq/) describes daily token expiry at 07:00 IST. Reconnect with a fresh token the next trading morning.
 
-```console
-python -m algo watch NIFTY50
-python -m algo watch BANKNIFTY --once
-python -m algo watch SENSEX
-python -m algo fetch NIFTY50 --start 2023-01-01 --end 2026-01-01
-python -m algo fetch NSE_3045 --start 2024-01-01 --end 2026-01-01
+The monitor checks completed candles approximately once a minute while the app is open between 09:20 and 15:35 IST. The overnight strength rule is a forward **experiment**, not a live recommendation. It uses the fixed 3 bp cost and 25 bp sizing budget. Research controls do not change this forward record. Confirm the resolved index against the broker before interpreting anything.
+
+- Connect before 15:05. A qualifying observation from 15:05 until just before 15:10 creates one pending plan. A missed plan stays missed.
+- At or after 15:15 the 15:10 simulated entry can be read. The next session's 09:25 exit is recorded once that bar closes at 09:30. These are observed index bar opens, not executions.
+- A missing prior confirmation or skipped exit session can leave a record in REVIEW. Acknowledge it to preserve an UNKNOWN return and allow new research. Unknown returns are not wins or zeroes. Stale or broken feeds halt the affected update. A later complete feed can reconstruct a scheduled price for an existing plan.
+- Disconnect stops further polling. In-flight requests can finish. Restarting the app requires reconnecting. No background service runs while closed. Monitoring is limited to one index at a time. There is no exchange calendar, push notification service or live loss protection.
+
+## Evidence
+
+The [research notes](docs/RESEARCH.md) cover the experiments, assumptions, results and reasons to keep real money out. The [evaluation protocol](desk/freeze.md) is included. The application was exercised on a Linux test display. Broker calls were tested with fixtures only. There is no news ingestion, live trading or demonstrated net advantage.
+
+```sh
+python -m unittest discover -s tests -v
+# Include the desktop test on Linux with a display
+ALGOBOT_UI_TEST=1 python -m unittest discover -s tests -v
 ```
 
-The watcher resolves the [index master](https://api-docs.indstocks.com/instruments/), requests up to 730 calendar days for training in six-day pages and caches them by instrument and local date. Verify the resolved instrument and sample prices against the broker. A missing code aborts. The current session is rebuilt from closed candles roughly 12 seconds after each five-minute boundary. The program runs until the regular session ends or you press Ctrl+C. Launch it each trading morning. There is no background service, holiday calendar or real-time order protection.
-
-The terminal prints the guarded paper state. Each line of `watch.jsonl` is a snapshot including unguarded comparisons. A restart can reconstruct earlier hypothetical fills. Repeated snapshots are not additional orders. An entry priced from a bar open is reported once that bar closes. Incomplete feeds suspend updates. Watch mode can remain in WAIT for long periods. Initial history retrieval can take minutes. An invalid token, API outage or holiday can interrupt the run.
-
-For custom history use `python -m algo replay path/to/candles.csv --start 2024-01-01 --cost 3 --risk 25 --open`. Dates use IST. The fetch end is exclusive. Replay includes the start date and uses earlier sessions for training. Without a start it scores only after 120 eligible prior signals. Supply several years when possible.
-
-CSV header must be `time,open,high,low,close,volume`. Timestamps are five-minute bar opens, e.g. `2025-01-02T09:15:00+05:30`. Naive timestamps are IST. Supply 75 rows per day in timestamp order from 09:15 through 15:25. Use zero volume for a price-only index. There is no interpolation. The importer rejects invalid or duplicate bars, and fetch reports excluded short sessions. Entirely absent dates cannot be detected without a trading calendar. Consecutive retained dates can span missing sessions.
-
-## Options research
-
-Record an actual expiry for the specified underlying. Replace the placeholders with verified broker values. Use one output folder per run and configuration. Confirm the lot size for that expiry and enter estimated all-in costs in rupees per order.
-
-```console
-python -m algo watch NIFTY50 --expiry YYYY-MM-DD --out out/capture
-python -m algo options out/capture/CODE-YYYY-MM-DD-chains.jsonl --lot LOT_SIZE --fee RUPEES_PER_ORDER --budget MAX_PREMIUM_PLUS_FEES
-python -m algo fetch EXPIRED_TRADING_SYMBOL --expired NFO --start YYYY-MM-DD --end YYYY-MM-DD
-```
-
-The [option chain](https://api-docs.indstocks.com/utility/) recorder saves quotes, available Greeks and open interest alongside the contemporaneous decision. The separate replay reads those snapshots. Guarded is the default. Use `--method Ridge` to inspect a hypothetical unguarded path. A long signal selects a call and a short signal a put, one lot only. The nearest eligible strike must be within 1% of spot, with spread at most 1.5% of ask and quoted depth on both sides for one lot. The premium plus two fees must fit the budget. It requires a pending signal seen before entry, then uses the first snapshot at or after the scheduled entry within 90 seconds. It marks the exit at an available bid on the same contract after the index exit is observed. Missing exits stay unresolved. Check every row in options.csv before interpreting results.
-
-These snapshots cannot prove quote freshness, queue priority, market impact, execution or intervening price paths. Five-minute polling can miss a stop by a large amount. Contract OHLCV from the [expired historical endpoint](https://api-docs.indstocks.com/historicalData/) is a separate dataset. It cannot recover historical bid/ask or open interest. Do not treat an index point backtest as options P&L.
-
-## Checks before drawing conclusions
-
-Repeat with higher friction, compare different market regimes, and freeze the next hypothesis before collecting new observations. Use independently verified quotes, realistic charges and exchange lot sizes. No live connector test was performed with broker credentials. The tests use fixtures, generated data and sequential replay. There is no news feed, real-money execution, contract rollover or portfolio-level risk management.
+For the older CLI, opening-range experiments and option-chain recorder, see [legacy commands](LEGACY.md). Legacy.cmd retains the separate v1 demo. Its generated demo data is unrelated to the desktop research results.

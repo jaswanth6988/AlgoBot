@@ -24,8 +24,8 @@ class NoRedirect(HTTPRedirectHandler):
 
 
 class Market:
-    def __init__(self):
-        self.token = os.getenv('INDSTOCKS_TOKEN') or getpass.getpass('INDstocks access token (hidden): ')
+    def __init__(self,token=None):
+        self.token = token if token is not None else (os.getenv('INDSTOCKS_TOKEN') or getpass.getpass('INDstocks access token (hidden): '))
         if not self.token.strip() or not self.token.isprintable():
             raise ValueError('Missing or invalid access token.')
         self.opener = build_opener(NoRedirect())

@@ -1,0 +1,7 @@
+# 2026 evaluation protocol
+
+After an exploratory 15-rule screen using data through 2025, the primary rule is NIFTY 50 overnight strength. Decide at 15:05 IST using the completed session move from 09:15, strictly greater than +0.40%. Buy at the 15:10 open. Exit at 09:25 on the next available session. One position, no leverage, no use of the final 15 minutes of any day.
+
+Primary comparison is all nights, with costs of 3 bp per side. Use a 25 bp paper volatility budget divided by twice the prior 20-session median high-low range through 15:05 (minimum range 50 bp) plus 2 × cost. This sizes exposure and cannot cap an overnight gap. Also compare 6 bp each way and a five-minute later exit. Report holdout return, trade count, winning share, loss from peak, mean gain and its block bootstrap interval. No promotion unless at least 40 trades, positive stress results and a positive lower 95% interval bound for both the standalone and paired average versus all nights. Correlated indices are diagnostics.
+
+Secondary fixed checks are intraday trend, late momentum, a rolling logistic classifier paired with a regularized expected-return model, and the strength rule with both learned filters. Train only with prior resolved observations. Require at least 55% estimated net-win probability and positive estimated net edge. No threshold tuning on the new data. The primary evaluation covers January through November 2026 (sessions with entries and exits inside the window). Earlier 2024–25 results are selection data.
