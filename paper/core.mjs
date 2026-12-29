@@ -53,12 +53,12 @@ function features(day,expiry,open,mid,chain){
     Math.abs(move),total/spot,(down-up)/total,(cu+pd)/total,(c-p+k-spot)/spot,
     total/(c0+p0)-1,b-a,move/dte]};
 }
-function settle(legs,closing,qty=SIZE){
+function settle(legs,closing,qty=SIZE,slip=.5){
   let gross=0,fees=0,slippage=0;
   legs.forEach((leg,i)=>{
     const a=leg.price,b=closing[i].price;
     const buy=leg.sign>0?a:b,sell=leg.sign>0?b:a;
-    const debit=(buy+.5)*qty,credit=Math.max(.05,sell-.5)*qty;
+    const debit=(buy+slip)*qty,credit=Math.max(.05,sell-slip)*qty;
     gross+=(sell-buy)*qty;
     slippage+=(sell-buy)*qty-(credit-debit);
     fees+=1.18*(40+(debit+credit)*.000356301)+credit*.0015+debit*.00003;
@@ -157,7 +157,7 @@ function advance(prior,packet,now,model){
   h.mark=mark;
   if((s.pending&&t>=s.pending.due)||t>=END){
     const reason=s.pending?.reason||'Time';
-    s.closed={...mark,reason,entry:h.legs,entryTime:h.t,exit,exitTime:t};
+    s.closed={...mark,stress:settle(h.legs,exit,SIZE,1).net,reason,entry:h.legs,entryTime:h.t,exit,exitTime:t};
     note(s,t,'Paper exit',reason+' · net ₹'+mark.net.toFixed(2));
     s.holding=null;s.pending=null;s.status='CLOSED';return s;
   }

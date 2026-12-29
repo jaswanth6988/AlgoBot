@@ -121,7 +121,7 @@ def option_paths(folder,download=False,other=False):
         yield d,locked(folder,name,OPT+name,h,download)
 
 
-def observations(path, *, morning=False):
+def observations(path, *, morning=False, full_path=False):
     with gzip.open(path) as f:
         data=f.read(10_000_001)
     if len(data)>10_000_000:
@@ -129,11 +129,11 @@ def observations(path, *, morning=False):
     rows=json.loads(data)
     # Only use synchronous timestamps. Last traded prices may be stale.
     groups={}
+    times=set(range(560,601,5)) if morning or full_path else {560,580,600}
+    if not morning:
+        times.update(range(610,906,5))
     for t,ex,k,call,put,spot in rows:
-        if morning:
-            if t not in range(560,601,5):
-                continue
-        elif t not in (560,580,600) and not (610<=t<=905 and t%5==0):
+        if t not in times:
             continue
         if not all(type(x) in (float,int) and math.isfinite(x) for x in (ex,k,call,put,spot)):
             raise ValueError('Invalid options row')

@@ -431,6 +431,71 @@ function comparison(data,pick){
     const a=[clean(k),v.closed,v.wins,rate(v.win_rate),cash(v.net),cash(v.stress),money(v.drawdown),v.unresolved];a.hot=k===pick;return a;
   }));
 }
+function showExperiments(){
+  const study=report.walkforward,menu=$('strategy');
+  if(!menu.options.length){
+    fillSelect(menu,study.results.map(r=>[r.name,r.name]));
+    menu.value='V turn';
+  }
+  const significant=study.results.filter(r=>r.adjusted_p<.05&&r.full.net>0);
+  $('experimentNote').innerHTML=study.results.length+' strategies across '+study.days+' dates, '+date(study.start)+' – '+date(study.end)+
+    '. Each quarter, models train on earlier sessions only. '+(significant.length?
+      significant.length+' passed the adjusted 5% test.':'None passed the adjusted 5% test.')+
+    ' These dates have been studied before. The tests do not change the trading rule.';
+  const cuts=[...new Set(study.reversal.map(t=>t.cutoff))];
+  const pivots=[...new Set(study.reversal.map(t=>t.minute))];
+  const net=(cutoff,minute)=>study.reversal.find(t=>t.cutoff===cutoff&&t.minute===minute).net;
+  $('reversalGrid').innerHTML=intro('The V turn buys a call after a drop and recovery, or a put after a rise and reversal. Both moves must meet the threshold. We changed the midpoint and threshold after seeing the original results. Each cell shows net after estimated costs.')+
+    table(['Threshold',...pivots.map(t=>time(t)+' IST')],cuts.map(c=>{
+      const cells=[c+' bp',...pivots.map(t=>cash(net(c,t),2))];
+      cells.hot=c===10;
+      return cells;
+    }))+intro('The original rule uses 10 basis points (0.10%) and 09:40. Moving the midpoint by five minutes in either direction erased the gain. Entry was held at 10:10 throughout.');
+  showStrategy();
+  compareStrategies();
+}
+
+function showStrategy(){
+  const study=report.walkforward;
+  const item=study.results.find(r=>r.name===$('strategy').value);
+  $('reversal').hidden=item.name!=='V turn';
+  const a=item.full;
+  $('strategyFacts').innerHTML='<div class="facts">'+fact('Net after costs',cash(a.net,2))+
+    fact('At 2× slippage',cash(a.stress,2))+fact('Without 3 best',cash(a.trim,2))+
+    fact('Positive quarters',item.quarterly.filter(q=>q.net>0).length+' / '+study.folds.length)+'</div>';
+  const scale=60/Math.max(1,...item.quarterly.flatMap(q=>[Math.abs(q.net),Math.abs(q.stress)]));
+  const bar=(v,x,stress)=>'<rect x="'+x+'" width="14" y="'+(68-Math.max(0,v)*scale)+'" height="'+(Math.abs(v)*scale)+
+    '" rx="2" fill="'+(stress?'var(--violet)':v>=0?'var(--green)':'var(--red)')+'"/>';
+  const columns=item.quarterly.map((q,i)=>{
+    const label=study.folds[i].quarter;
+    const title=label+' · '+money(q.net,2)+' / '+money(q.stress,2);
+    return '<div class="quarter" title="'+title+'"><svg viewBox="0 0 44 136" preserveAspectRatio="none" aria-hidden="true">'+
+      '<path d="M0 68H44" stroke="var(--soft)"/>'+bar(q.net,6,false)+bar(q.stress,23,true)+'</svg>'+
+      '<span>'+label.slice(-2)+'</span><span>’'+label.slice(2,4)+'</span></div>';
+  });
+  $('quarterPlot').innerHTML='<div class="quarter-chart" role="img" aria-label="Quarterly net results. See table below for amounts.">'+columns.join('')+'</div>'+
+    '<div class="legend"><span>Gain</span><span class="loss">Loss</span><span class="second">2× slippage</span></div>'+
+    intro('All weekdays · '+item.signals+' signals, '+a.closed+' closed. 95% resampling range '+item.interval.map(v=>money(v)).join(' to ')+
+      ' before adjusting for multiple tests. Adjusted p-value '+num(item.adjusted_p,4)+'.');
+  $('folds').innerHTML=table(['Quarter','Trained through','Training pairs','Dates','Closed','Net','2× slippage'],study.folds.map((p,i)=>{
+    const q=item.quarterly[i],fit=item.group==='Model';
+    return [clean(p.quarter),fit?date(p.through):'—',fit?num(p.paired):'—',p.dates,q.closed,cash(q.net,2),cash(q.stress,2)];
+  }));
+}
+
+function compareStrategies(){
+  const study=report.walkforward,key=$('strategyDays').value,group=$('strategyGroup').value;
+  const list=study.results.filter(r=>group==='All'||r.group===group);
+  $('strategyComparison').innerHTML=table(['Strategy','Wins / closed','Net','2× slippage','5 min late','Late at 2×','Drawdown','Without 3 best'],
+    list.map(r=>{
+      const a=r[key];
+      const cells=[clean(r.name),a.wins+' / '+a.closed,cash(a.net),cash(a.stress),cash(a.late),cash(a.late_stress),money(a.drawdown),cash(a.trim)];
+      cells.hot=r.name===$('strategy').value;
+      return cells;
+    }))+intro((key==='full'?study.days:study.primary_days)+' dates in this table. The chart above always shows all weekdays. '+
+    'Skipping every trade would yield ₹0. Slippage, fees and entry timing can erase apparent gains.');
+}
+
 function showLab(){
   const lab=report.lab;
   const menu=$('labFamily');
@@ -472,8 +537,8 @@ function showLab(){
 
 function research(){
   const m=model(),stats=topline(m),o=kind==='options',key=$('sample').value;
-  $('lab').hidden=$('costPanel').hidden=!o;
-  if(o){showCosts();showLab()}
+  $('experiments').hidden=$('lab').hidden=$('costPanel').hidden=!o;
+  if(o){showCosts();showLab();showExperiments()}
   $('range').textContent='Model check  ·  '+date(m.test_start)+' – '+date(o?report.latest.end:m.test_end);
   $('audit').innerHTML='<div class="facts">'+fact('Win rate',rate(stats.win_rate))+fact('Win interval',stats.interval.map(rate).join(' – '))+
     fact('Net',cash(stats.net))+fact('Worst trade',cash(stats.worst))+fact('Profit factor',num(stats.profit_factor,3))+'</div>'+
@@ -527,6 +592,17 @@ function showJournal(){
   const rows=journalRows(k);
   $('journalCount').textContent=rows.length+' '+(k==='current'?'recorded sessions':'historical decisions');
   $('export').disabled=!rows.length;
+  $('review').hidden=k==='futures';
+  if(k!=='futures'){
+    const packet=journalReview(k),s=packet.summary;
+    $('reviewDownload').disabled=!s.dates;
+    $('reviewStats').innerHTML=!s.dates?intro('No recorded sessions yet. Choose Historical options to review the simulation.'):
+      '<div class="facts">'+fact('Closed trades',num(s.closed))+fact('Mean win score',rate(s.mean_win_score))+
+      fact('Actual win rate',rate(s.scored_win_rate))+fact('Without 3 best',cash(s.without_top_three,2))+'</div>'+
+      intro((k==='current'?'Latest '+s.dates+' recorded paper sessions, up to 30. '+s.open+' open and '+s.unresolved+' unresolved.':
+        'All '+s.dates+' simulated dates, regardless of filters.')+
+        ' Only closed results count toward performance. Save the file locally to review it in a chat.');
+  }
   if(k!=='current'){
     $('journalList').innerHTML='<h2>Historical '+k+' · ML profit</h2>'+intro('Simulated entries and exits. The latest date is first.')+
       (rows.length?trades(rows.reverse(),false,k==='options'):intro('No results for this combination. Try a different choice or result.'));
@@ -545,9 +621,10 @@ function showJournal(){
       table(['Time IST','Event','Details'],events)+'</details>';
   }).join(''));
 }
-function download(){
-  const k=$('journalType').value;
-  const contents=journalRows(k);
+function journalReview(k){
+  return reviewPacket(k,k==='current'?records:ledger(report.options),report.patterns);
+}
+function saveJSON(k,contents){
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([JSON.stringify(contents,null,2)],{type:'application/json'}));
   a.download='algobot-'+k+'-'+day()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
@@ -669,6 +746,8 @@ $('patternFilter').onchange=patternDays;
 $('scanDay').onchange=showScan;
 $('cost').onchange=showCosts;
 $('labFamily').onchange=showLab;
+$('strategy').onchange=()=>{showStrategy();compareStrategies()};
+$('strategyGroup').onchange=$('strategyDays').onchange=compareStrategies;
 $('fullJournal').onclick=()=>{
   $('journalType').value=current?.decision&&liveChart?'current':kind;
   $('outcome').value='all';$('basket').value='';
@@ -676,7 +755,14 @@ $('fullJournal').onclick=()=>{
 };
 $('journalType').onchange=()=>{$('outcome').value='all';$('basket').value='';showJournal()};
 $('basket').onchange=$('outcome').onchange=showJournal;
-$('export').onclick=download;
+$('export').onclick=()=>{
+  const k=$('journalType').value;
+  saveJSON(k,journalRows(k));
+};
+$('reviewDownload').onclick=()=>{
+  const k=$('journalType').value;
+  saveJSON('review-'+k,journalReview(k));
+};
 $('sample').onchange=research;
 $('start').onclick=()=>{
   if(snapshot)return selectTab('guide');

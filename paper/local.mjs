@@ -10,11 +10,11 @@ import {makeServer} from './server.mjs';
 const read=name=>readFileSync(new URL(name,import.meta.url),'utf8');
 function assets(){
   const bundle=JSON.parse(read('../fno/report.json'));
-  for(const name of ['latest','robustness','extended','friction','patterns','lab']){
+  for(const name of ['latest','robustness','extended','friction','patterns','lab','walkforward']){
     bundle[name]=JSON.parse(read('../fno/'+name+'.json'));
   }
   if(bundle.options.ml_pick!=='ML profit'||bundle.protocol.size!==65)throw Error('Incompatible model');
-  return {bundle,resources:{page:read('index.html'),css:read('desk.css'),client:read('desk.js')}};
+  return {bundle,resources:{page:read('index.html'),css:read('desk.css'),client:read('review.js')+'\n'+read('desk.js')}};
 }
 
 function localDesk(dir,{request=fetch,time=Date.now}={}){

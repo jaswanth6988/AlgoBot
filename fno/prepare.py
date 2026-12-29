@@ -58,7 +58,10 @@ def feature_snapshot(day,groups):
 
 
 def compress_day(day,path):
-    groups,count=observations(path)
+    return compress_groups(day,*observations(path))
+
+
+def compress_groups(day,groups,count):
     try:
         ex,atm,x=feature_snapshot(day,groups)
     except (KeyError,ValueError) as exc:

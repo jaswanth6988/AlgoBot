@@ -15,6 +15,10 @@ The local server listens only on `127.0.0.1` on a randomly assigned port. Use a 
 
 The hosted worker requires a private identity provider that sets a trusted `oai-authenticated-user-id` header, a D1 database bound as `DB` and the migration in `paper/schema.sql`. Build it with `python paper/bundle.py out/worker/index.js`. Use an owner-only site. The database has one journal per date and is **not multi-user**. Never put this server behind a public listener that accepts a caller-supplied identity header.
 
+## Reviewing results
+
+Choose **Journal → Recorded sessions → Save review** to create a paper-only summary on this device. Historical options use their entire simulated journal even if a filter is active. No upload happens automatically. See [the review guide](WALKFORWARD.md#reviewing-a-paper-journal-in-chatgpt) for the fields and limits.
+
 ## Decision and execution rules
 
 - Monday and Wednesday are eligible. Tuesday, Thursday and Friday observe only. No expiry-day position is allowed in a contract expiring that day. The nearest later expiry must be one to seven calendar days away. Weekends are closed. There is no hard-coded holiday feed. Missing fresh market bars prevent simulated entries on an exchange holiday. Special sessions are outside this protocol.
@@ -93,7 +97,7 @@ The versioned outputs are [original study](../fno/report.json), [later dates](..
 
 Open **Patterns** or choose a date in the historical options journal. The solid line shows NIFTY’s move from 09:20. The dashed line shows the closest earlier morning. One basis point is 0.01%. The table below compares each basket’s estimated net and win score at decision time with a separate simulation of its outcome. The highlighted row is the model candidate. A later cap or liquidity check can prevent entry. The historical alternatives do not represent simultaneous positions.
 
-The scanner checks nine spot samples at five-minute intervals through 10:00 IST. It labels upside and downside breakouts, failed breaks in either direction, V and inverted V moves, rising and falling trends, and tight ranges. Several labels can match. **Mixed** means no rule matched a complete path. A missing or conflicting sample prevents a pattern result. The rule thresholds are visible under **How each pattern is defined** in the app and in [patterns.mjs](../paper/patterns.mjs).
+The scanner checks nine spot samples at five-minute intervals through 10:00 IST. It labels 21 patterns. These include breakouts, failed breaks, V and inverted V moves, efficient trends, tight ranges, double tops and bottoms, pullbacks, breaks from compressed ranges, late impulses, staircases and opening reversals. The [quarterly comparison](WALKFORWARD.md) tests the ten directional pairs in both directions. The labels are descriptive and cannot authorize an order. Several labels can match. **Mixed** means no rule matched a complete path. A missing or conflicting sample prevents a pattern result. The rule thresholds are visible under **How each pattern is defined** in the app and in [patterns.mjs](../paper/patterns.mjs).
 
 The archive uses the median underlying value at each labelled time, subject to the existing one-point consistency check. The forward desk uses exact one-minute closes immediately before each reference time, plus the 10:00 chain spot. If the first check falls in the 10:01 minute, the pattern uses the completed 09:59 close for the final sample. These sources may sample at different instants. Missing optional points disable only the pattern comparison. Missing mandatory model references still prevent scoring.
 

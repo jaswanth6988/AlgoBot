@@ -1,0 +1,2798 @@
+{
+  "unresolved_dates": [
+    "2023-05-02"
+  ],
+  "source_days": 1407,
+  "source_rows": 46113755,
+  "reversal": [
+    {
+      "cutoff": 6,
+      "minute": 575,
+      "closed": 163,
+      "wins": 71,
+      "net": 7557.35,
+      "stress": -3029.89,
+      "late_closed": 164,
+      "late": -8505.85,
+      "late_stress": -19158.11,
+      "drawdown": 15187.74,
+      "trim": -9044.67
+    },
+    {
+      "cutoff": 6,
+      "minute": 580,
+      "closed": 146,
+      "wins": 60,
+      "net": 4244.25,
+      "stress": -5238.81,
+      "late_closed": 146,
+      "late": 2353.34,
+      "late_stress": -7129.77,
+      "drawdown": 21824.07,
+      "trim": -10902.22
+    },
+    {
+      "cutoff": 6,
+      "minute": 585,
+      "closed": 166,
+      "wins": 71,
+      "net": -3726.8,
+      "stress": -14508.89,
+      "late_closed": 166,
+      "late": -14311.8,
+      "late_stress": -25093.93,
+      "drawdown": 28772.58,
+      "trim": -21935.57
+    },
+    {
+      "cutoff": 8,
+      "minute": 575,
+      "closed": 115,
+      "wins": 46,
+      "net": -12678.19,
+      "stress": -20147.7,
+      "late_closed": 116,
+      "late": -18367.97,
+      "late_stress": -25902.46,
+      "drawdown": 18896.1,
+      "trim": -27160.46
+    },
+    {
+      "cutoff": 8,
+      "minute": 580,
+      "closed": 116,
+      "wins": 51,
+      "net": 17137.12,
+      "stress": 9602.63,
+      "late_closed": 116,
+      "late": 6588.18,
+      "late_stress": -946.37,
+      "drawdown": 17481.0,
+      "trim": 1990.65
+    },
+    {
+      "cutoff": 8,
+      "minute": 585,
+      "closed": 130,
+      "wins": 58,
+      "net": 13153.68,
+      "stress": 4709.9,
+      "late_closed": 130,
+      "late": 3022.6,
+      "late_stress": -5421.26,
+      "drawdown": 22221.32,
+      "trim": -5055.09
+    },
+    {
+      "cutoff": 10,
+      "minute": 575,
+      "closed": 85,
+      "wins": 32,
+      "net": -11290.3,
+      "stress": -16811.24,
+      "late_closed": 85,
+      "late": -8365.31,
+      "late_stress": -13886.3,
+      "drawdown": 18581.64,
+      "trim": -25054.59
+    },
+    {
+      "cutoff": 10,
+      "minute": 580,
+      "closed": 94,
+      "wins": 45,
+      "net": 29141.2,
+      "stress": 23035.64,
+      "late_closed": 94,
+      "late": 17394.17,
+      "late_stress": 11288.56,
+      "drawdown": 15172.59,
+      "trim": 13994.73
+    },
+    {
+      "cutoff": 10,
+      "minute": 585,
+      "closed": 99,
+      "wins": 41,
+      "net": -324.04,
+      "stress": -6754.35,
+      "late_closed": 99,
+      "late": -6556.22,
+      "late_stress": -12986.56,
+      "drawdown": 19484.25,
+      "trim": -18532.81
+    },
+    {
+      "cutoff": 12,
+      "minute": 575,
+      "closed": 72,
+      "wins": 28,
+      "net": -6149.21,
+      "stress": -10825.79,
+      "late_closed": 72,
+      "late": -3388.19,
+      "late_stress": -8064.82,
+      "drawdown": 18518.55,
+      "trim": -19913.5
+    },
+    {
+      "cutoff": 12,
+      "minute": 580,
+      "closed": 63,
+      "wins": 30,
+      "net": 18636.76,
+      "stress": 14544.71,
+      "late_closed": 63,
+      "late": 14381.91,
+      "late_stress": 10289.84,
+      "drawdown": 18626.97,
+      "trim": 4154.49
+    },
+    {
+      "cutoff": 12,
+      "minute": 585,
+      "closed": 65,
+      "wins": 25,
+      "net": -7703.74,
+      "stress": -11925.7,
+      "late_closed": 65,
+      "late": -13270.78,
+      "late_stress": -17492.72,
+      "drawdown": 18094.47,
+      "trim": -24605.49
+    },
+    {
+      "cutoff": 14,
+      "minute": 575,
+      "closed": 54,
+      "wins": 23,
+      "net": -627.42,
+      "stress": -4134.86,
+      "late_closed": 54,
+      "late": 1789.5,
+      "late_stress": -1717.98,
+      "drawdown": 13868.54,
+      "trim": -14391.71
+    },
+    {
+      "cutoff": 14,
+      "minute": 580,
+      "closed": 52,
+      "wins": 25,
+      "net": 10045.91,
+      "stress": 6668.33,
+      "late_closed": 52,
+      "late": 8979.21,
+      "late_stress": 5601.62,
+      "drawdown": 14427.72,
+      "trim": -2506.05
+    },
+    {
+      "cutoff": 14,
+      "minute": 585,
+      "closed": 52,
+      "wins": 21,
+      "net": -3078.05,
+      "stress": -6455.63,
+      "late_closed": 52,
+      "late": -13402.74,
+      "late_stress": -16780.29,
+      "drawdown": 20912.69,
+      "trim": -19979.8
+    }
+  ],
+  "first": "2021-01-01",
+  "start": "2024-01-01",
+  "end": "2026-09-30",
+  "days": 676,
+  "skipped": {
+    "incomplete morning path": 5,
+    "no weekly expiry": 8,
+    "inconsistent spot": 2
+  },
+  "primary_days": 270,
+  "folds": [
+    {
+      "quarter": "2024 Q1",
+      "through": "2023-12-29",
+      "paired": 401,
+      "start": "2024-01-01",
+      "end": "2024-03-28",
+      "dates": 60
+    },
+    {
+      "quarter": "2024 Q2",
+      "through": "2024-03-28",
+      "paired": 460,
+      "start": "2024-04-01",
+      "end": "2024-06-28",
+      "dates": 60
+    },
+    {
+      "quarter": "2024 Q3",
+      "through": "2024-06-28",
+      "paired": 515,
+      "start": "2024-07-01",
+      "end": "2024-09-30",
+      "dates": 64
+    },
+    {
+      "quarter": "2024 Q4",
+      "through": "2024-09-30",
+      "paired": 576,
+      "start": "2024-10-01",
+      "end": "2024-12-31",
+      "dates": 61
+    },
+    {
+      "quarter": "2025 Q1",
+      "through": "2024-12-31",
+      "paired": 635,
+      "start": "2025-01-01",
+      "end": "2025-03-28",
+      "dates": 61
+    },
+    {
+      "quarter": "2025 Q2",
+      "through": "2025-03-28",
+      "paired": 696,
+      "start": "2025-04-01",
+      "end": "2025-06-30",
+      "dates": 61
+    },
+    {
+      "quarter": "2025 Q3",
+      "through": "2025-06-30",
+      "paired": 754,
+      "start": "2025-07-01",
+      "end": "2025-09-30",
+      "dates": 64
+    },
+    {
+      "quarter": "2025 Q4",
+      "through": "2025-09-30",
+      "paired": 818,
+      "start": "2025-10-01",
+      "end": "2025-12-31",
+      "dates": 61
+    },
+    {
+      "quarter": "2026 Q1",
+      "through": "2025-12-31",
+      "paired": 878,
+      "start": "2026-01-01",
+      "end": "2026-03-30",
+      "dates": 59
+    },
+    {
+      "quarter": "2026 Q2",
+      "through": "2026-03-27",
+      "paired": 934,
+      "start": "2026-04-01",
+      "end": "2026-06-30",
+      "dates": 60
+    },
+    {
+      "quarter": "2026 Q3",
+      "through": "2026-06-30",
+      "paired": 993,
+      "start": "2026-07-01",
+      "end": "2026-09-30",
+      "dates": 65
+    }
+  ],
+  "results": [
+    {
+      "name": "Ridge \u00b7 base",
+      "group": "Model",
+      "signals": 188,
+      "full": {
+        "closed": 188,
+        "wins": 82,
+        "net": 6937.73,
+        "stress": -5273.24,
+        "late_closed": 188,
+        "late": 2038.95,
+        "late_stress": -10172.12,
+        "drawdown": 29310.55,
+        "trim": -9881.39
+      },
+      "primary": {
+        "closed": 120,
+        "wins": 53,
+        "net": 4782.32,
+        "stress": -3011.89,
+        "late_closed": 120,
+        "late": 3293.95,
+        "late_stress": -4500.38,
+        "drawdown": 19506.34,
+        "trim": -7205.92
+      },
+      "interval": [
+        -44031.64,
+        58057.44
+      ],
+      "adjusted_p": 1.0,
+      "quarterly": [
+        {
+          "closed": 11,
+          "net": 2464.2,
+          "stress": 1749.72
+        },
+        {
+          "closed": 10,
+          "net": -3172.5,
+          "stress": -3822.01
+        },
+        {
+          "closed": 14,
+          "net": 6639.38,
+          "stress": 5730.06
+        },
+        {
+          "closed": 16,
+          "net": 6642.59,
+          "stress": 5603.37
+        },
+        {
+          "closed": 29,
+          "net": -13472.22,
+          "stress": -15355.83
+        },
+        {
+          "closed": 22,
+          "net": -4340.46,
+          "stress": -5769.41
+        },
+        {
+          "closed": 20,
+          "net": -7228.74,
+          "stress": -8527.78
+        },
+        {
+          "closed": 20,
+          "net": 10206.92,
+          "stress": 8907.88
+        },
+        {
+          "closed": 12,
+          "net": -1447.22,
+          "stress": -2226.64
+        },
+        {
+          "closed": 14,
+          "net": 960.21,
+          "stress": 50.88
+        },
+        {
+          "closed": 20,
+          "net": 9685.57,
+          "stress": 8386.52
+        }
+      ]
+    },
+    {
+      "name": "Ridge \u00b7 patterns",
+      "group": "Model",
+      "signals": 255,
+      "full": {
+        "closed": 255,
+        "wins": 106,
+        "net": -29987.7,
+        "stress": -46550.43,
+        "late_closed": 255,
+        "late": -37110.88,
+        "late_stress": -53673.74,
+        "drawdown": 45521.52,
+        "trim": -45028.06
+      },
+      "primary": {
+        "closed": 140,
+        "wins": 60,
+        "net": -13804.97,
+        "stress": -22898.21,
+        "late_closed": 140,
+        "late": -18221.53,
+        "late_stress": -27314.92,
+        "drawdown": 26897.91,
+        "trim": -27472.59
+      },
+      "interval": [
+        -91438.25,
+        29005.9
+      ],
+      "adjusted_p": 1.0,
+      "quarterly": [
+        {
+          "closed": 18,
+          "net": 2589.08,
+          "stress": 1419.91
+        },
+        {
+          "closed": 24,
+          "net": -11863.68,
+          "stress": -13422.49
+        },
+        {
+          "closed": 21,
+          "net": 8495.65,
+          "stress": 7131.67
+        },
+        {
+          "closed": 23,
+          "net": -1450.97,
+          "stress": -2944.86
+        },
+        {
+          "closed": 37,
+          "net": -22267.22,
+          "stress": -24670.47
+        },
+        {
+          "closed": 28,
+          "net": -6860.45,
+          "stress": -8679.12
+        },
+        {
+          "closed": 25,
+          "net": 2262.02,
+          "stress": 638.22
+        },
+        {
+          "closed": 25,
+          "net": -1164.43,
+          "stress": -2788.21
+        },
+        {
+          "closed": 14,
+          "net": -2427.48,
+          "stress": -3336.79
+        },
+        {
+          "closed": 18,
+          "net": -2537.14,
+          "stress": -3706.27
+        },
+        {
+          "closed": 22,
+          "net": 5236.92,
+          "stress": 3807.98
+        }
+      ]
+    },
+    {
+      "name": "Nearest 40",
+      "group": "Model",
+      "signals": 240,
+      "full": {
+        "closed": 240,
+        "wins": 97,
+        "net": -19374.78,
+        "stress": -34963.28,
+        "late_closed": 240,
+        "late": -32644.79,
+        "late_stress": -48233.45,
+        "drawdown": 42740.52,
+        "trim": -35937.74
+      },
+      "primary": {
+        "closed": 100,
+        "wins": 36,
+        "net": -28709.17,
+        "stress": -35204.35,
+        "late_closed": 100,
+        "late": -40169.79,
+        "late_stress": -46665.07,
+        "drawdown": 33452.98,
+        "trim": -40014.61
+      },
+      "interval": [
+        -76433.95,
+        39451.9
+      ],
+      "adjusted_p": 1.0,
+      "quarterly": [
+        {
+          "closed": 15,
+          "net": 6549.75,
+          "stress": 5575.45
+        },
+        {
+          "closed": 12,
+          "net": 4561.85,
+          "stress": 3782.43
+        },
+        {
+          "closed": 13,
+          "net": 5877.29,
+          "stress": 5032.9
+        },
+        {
+          "closed": 19,
+          "net": -10138.8,
+          "stress": -11372.88
+        },
+        {
+          "closed": 20,
+          "net": -15368.76,
+          "stress": -16667.81
+        },
+        {
+          "closed": 24,
+          "net": 620.42,
+          "stress": -938.43
+        },
+        {
+          "closed": 24,
+          "net": -2968.8,
+          "stress": -4527.67
+        },
+        {
+          "closed": 26,
+          "net": 13885.02,
+          "stress": 12196.25
+        },
+        {
+          "closed": 32,
+          "net": 3656.38,
+          "stress": 1577.95
+        },
+        {
+          "closed": 28,
+          "net": -16500.5,
+          "stress": -18319.13
+        },
+        {
+          "closed": 27,
+          "net": -9548.63,
+          "stress": -11302.34
+        }
+      ]
+    },
+    {
+      "name": "Random forest",
+      "group": "Model",
+      "signals": 228,
+      "full": {
+        "closed": 227,
+        "wins": 97,
+        "net": -16168.47,
+        "stress": -30912.64,
+        "late_closed": 227,
+        "late": -31452.82,
+        "late_stress": -46197.02,
+        "drawdown": 31628.6,
+        "trim": -32194.13
+      },
+      "primary": {
+        "closed": 99,
+        "wins": 38,
+        "net": -25191.94,
+        "stress": -31622.19,
+        "late_closed": 99,
+        "late": -31487.11,
+        "late_stress": -37917.38,
+        "drawdown": 31483.72,
+        "trim": -36896.02
+      },
+      "interval": [
+        -75455.7,
+        44522.06
+      ],
+      "adjusted_p": 1.0,
+      "quarterly": [
+        {
+          "closed": 21,
+          "net": -6555.19,
+          "stress": -7919.19
+        },
+        {
+          "closed": 17,
+          "net": 4155.18,
+          "stress": 3050.99
+        },
+        {
+          "closed": 16,
+          "net": 9018.02,
+          "stress": 7978.81
+        },
+        {
+          "closed": 18,
+          "net": -10967.16,
+          "stress": -12136.28
+        },
+        {
+          "closed": 30,
+          "net": -8623.9,
+          "stress": -10572.47
+        },
+        {
+          "closed": 22,
+          "net": -5053.97,
+          "stress": -6482.96
+        },
+        {
+          "closed": 28,
+          "net": -3505.52,
+          "stress": -5324.23
+        },
+        {
+          "closed": 13,
+          "net": 13261.23,
+          "stress": 12416.86
+        },
+        {
+          "closed": 23,
+          "net": 8668.96,
+          "stress": 7175.08
+        },
+        {
+          "closed": 23,
+          "net": -12728.17,
+          "stress": -14222.07
+        },
+        {
+          "closed": 16,
+          "net": -3837.95,
+          "stress": -4877.18
+        }
+      ]
+    },
+    {
+      "name": "Extra trees",
+      "group": "Model",
+      "signals": 135,
+      "full": {
+        "closed": 135,
+        "wins": 53,
+        "net": -19399.64,
+        "stress": -28168.14,
+        "late_closed": 135,
+        "late": -19298.99,
+        "late_stress": -28067.63,
+        "drawdown": 37172.27,
+        "trim": -34644.37
+      },
+      "primary": {
+        "closed": 58,
+        "wins": 22,
+        "net": -15589.99,
+        "stress": -19357.19,
+        "late_closed": 58,
+        "late": -13437.84,
+        "late_stress": -17205.08,
+        "drawdown": 26521.71,
+        "trim": -26996.27
+      },
+      "interval": [
+        -65217.83,
+        26500.88
+      ],
+      "adjusted_p": 1.0,
+      "quarterly": [
+        {
+          "closed": 16,
+          "net": 8553.31,
+          "stress": 7514.07
+        },
+        {
+          "closed": 10,
+          "net": -2547.92,
+          "stress": -3197.42
+        },
+        {
+          "closed": 12,
+          "net": 6268.89,
+          "stress": 5489.47
+        },
+        {
+          "closed": 18,
+          "net": -13722.79,
+          "stress": -14891.94
+        },
+        {
+          "closed": 14,
+          "net": -2648.89,
+          "stress": -3558.2
+        },
+        {
+          "closed": 7,
+          "net": 253.18,
+          "stress": -201.48
+        },
+        {
+          "closed": 12,
+          "net": -4431.07,
+          "stress": -5210.51
+        },
+        {
+          "closed": 11,
+          "net": -4212.16,
+          "stress": -4926.63
+        },
+        {
+          "closed": 18,
+          "net": 4031.68,
+          "stress": 2862.56
+        },
+        {
+          "closed": 11,
+          "net": -12145.48,
+          "stress": -12859.96
+        },
+        {
+          "closed": 6,
+          "net": 1201.61,
+          "stress": 811.9
+        }
+      ]
+    },
+    {
+      "name": "Four votes",
+      "group": "Model",
+      "signals": 70,
+      "full": {
+        "closed": 70,
+        "wins": 27,
+        "net": -18741.27,
+        "stress": -23287.9,
+        "late_closed": 70,
+        "late": -16632.6,
+        "late_stress": -21179.29,
+        "drawdown": 33605.63,
+        "trim": -30216.37
+      },
+      "primary": {
+        "closed": 37,
+        "wins": 16,
+        "net": -6814.04,
+        "stress": -9217.24,
+        "late_closed": 37,
+        "late": -15250.04,
+        "late_stress": -17653.31,
+        "drawdown": 16686.62,
+        "trim": -15446.28
+      },
+      "interval": [
+        -50524.97,
+        14134.39
+      ],
+      "adjusted_p": 1.0,
+      "quarterly": [
+        {
+          "closed": 4,
+          "net": 7145.95,
+          "stress": 6886.15
+        },
+        {
+          "closed": 5,
+          "net": -781.19,
+          "stress": -1105.94
+        },
+        {
+          "closed": 5,
+          "net": -266.79,
+          "stress": -591.55
+        },
+        {
+          "closed": 6,
+          "net": -4326.89,
+          "stress": -4716.6
+        },
+        {
+          "closed": 9,
+          "net": -12106.18,
+          "stress": -12690.75
+        },
+        {
+          "closed": 8,
+          "net": -4665.96,
+          "stress": -5185.57
+        },
+        {
+          "closed": 10,
+          "net": -2401.84,
+          "stress": -3051.38
+        },
+        {
+          "closed": 3,
+          "net": -1887.43,
+          "stress": -2082.29
+        },
+        {
+          "closed": 10,
+          "net": 4294.05,
+          "stress": 3644.54
+        },
+        {
+          "closed": 5,
+          "net": -6460.4,
+          "stress": -6785.16
+        },
+        {
+          "closed": 5,
+          "net": 2715.41,
+          "stress": 2390.65
+        }
+      ]
+    },
+    {
+      "name": "Range break",
+      "group": "Pattern",
+      "signals": 276,
+      "full": {
+        "closed": 275,
+        "wins": 115,
+        "net": -24004.29,
+        "stress": -41866.06,
+        "late_closed": 275,
+        "late": -13865.3,
+        "late_stress": -31727.25,
+        "drawdown": 37273.42,
+        "trim": -38899.92
+      },
+      "primary": {
+        "closed": 98,
+        "wins": 43,
+        "net": 5134.73,
+        "stress": -1230.57,
+        "late_closed": 98,
+        "late": 4803.33,
+        "late_stress": -1561.98,
+        "drawdown": 17730.62,
+        "trim": -6034.88
+      },
+      "interval": [
+        -85061.61,
+        36744.16
+      ],
+      "adjusted_p": 1.0,
+      "quarterly": [
+        {
+          "closed": 33,
+          "net": 11961.6,
+          "stress": 9818.17
+        },
+        {
+          "closed": 22,
+          "net": -21234.21,
+          "stress": -22663.13
+        },
+        {
+          "closed": 24,
+          "net": 1413.54,
+          "stress": -145.29
+        },
+        {
+          "closed": 29,
+          "net": 78.01,
+          "stress": -1805.61
+        },
+        {
+          "closed": 30,
+          "net": 3498.53,
+          "stress": 1549.97
+        },
+        {
+          "closed": 25,
+          "net": -101.93,
+          "stress": -1725.74
+        },
+        {
+          "closed": 21,
+          "net": -2823.15,
+          "stress": -4187.16
+        },
+        {
+          "closed": 22,
+          "net": 10125.9,
+          "stress": 8696.96
+        },
+        {
+          "closed": 25,
+          "net": -2341.36,
+          "stress": -3965.12
+        },
+        {
+          "closed": 27,
+          "net": -12394.81,
+          "stress": -14148.53
+        },
+        {
+          "closed": 17,
+          "net": -12186.41,
+          "stress": -13290.58
+        }
+      ]
+    },
+    {
+      "name": "Failed break",
+      "group": "Pattern",
+      "signals": 66,
+      "full": {
+        "closed": 66,
+        "wins": 28,
+        "net": 5084.12,
+        "stress": 797.31,
+        "late_closed": 66,
+        "late": -19402.49,
+        "late_stress": -23689.29,
+        "drawdown": 14651.25,
+        "trim": -9212.21
+      },
+      "primary": {
+        "closed": 27,
+        "wins": 11,
+        "net": -3901.05,
+        "stress": -5654.75,
+        "late_closed": 27,
+        "late": -15766.83,
+        "late_stress": -17520.51,
+        "drawdown": 11370.08,
+        "trim": -11532.25
+      },
+      "interval": [
+        -26551.37,
+        37937.8
+      ],
+      "adjusted_p": 1.0,
+      "quarterly": [
+        {
+          "closed": 3,
+          "net": 2546.97,
+          "stress": 2352.12
+        },
+        {
+          "closed": 7,
+          "net": -3060.99,
+          "stress": -3515.65
+        },
+        {
+          "closed": 5,
+          "net": -4959.67,
+          "stress": -5284.42
+        },
+        {
+          "closed": 6,
+          "net": -1956.82,
+          "stress": -2346.54
+        },
+        {
+          "closed": 10,
+          "net": -1337.39,
+          "stress": -1986.92
+        },
+        {
+          "closed": 3,
+          "net": 8563.88,
+          "stress": 8369.02
+        },
+        {
+          "closed": 5,
+          "net": 2373.65,
+          "stress": 2048.9
+        },
+        {
+          "closed": 6,
+          "net": -6988.75,
+          "stress": -7378.45
+        },
+        {
+          "closed": 8,
+          "net": 8646.42,
+          "stress": 8126.8
+        },
+        {
+          "closed": 9,
+          "net": 25.74,
+          "stress": -558.83
+        },
+        {
+          "closed": 4,
+          "net": 1231.08,
+          "stress": 971.28
+        }
+      ]
+    },
+    {
+      "name": "V turn",
+      "group": "Pattern",
+      "signals": 95,
+      "full": {
+        "closed": 94,
+        "wins": 45,
+        "net": 29141.2,
+        "stress": 23035.64,
+        "late_closed": 94,
+        "late": 17394.17,
+        "late_stress": 11288.56,
+        "drawdown": 15172.59,
+        "trim": 13994.73
+      },
+      "primary": {
+        "closed": 45,
+        "wins": 25,
+        "net": 20475.25,
+        "stress": 17552.38,
+        "late_closed": 45,
+        "late": 15243.67,
+        "late_stress": 12320.77,
+        "drawdown": 8229.38,
+        "trim": 7881.69
+      },
+      "interval": [
+        -11152.54,
+        71805.17
+      ],
+      "adjusted_p": 0.85563,
+      "quarterly": [
+        {
+          "closed": 3,
+          "net": 2382.36,
+          "stress": 2187.5
+        },
+        {
+          "closed": 9,
+          "net": 4798.77,
+          "stress": 4214.2
+        },
+        {
+          "closed": 7,
+          "net": 2282.65,
+          "stress": 1827.99
+        },
+        {
+          "closed": 12,
+          "net": -9020.92,
+          "stress": -9800.36
+        },
+        {
+          "closed": 12,
+          "net": 12646.78,
+          "stress": 11867.32
+        },
+        {
+          "closed": 12,
+          "net": 5623.24,
+          "stress": 4843.81
+        },
+        {
+          "closed": 9,
+          "net": -7000.14,
+          "stress": -7584.73
+        },
+        {
+          "closed": 7,
+          "net": 4793.28,
+          "stress": 4338.62
+        },
+        {
+          "closed": 8,
+          "net": 10011.8,
+          "stress": 9492.19
+        },
+        {
+          "closed": 7,
+          "net": -3027.81,
+          "stress": -3482.47
+        },
+        {
+          "closed": 8,
+          "net": 5651.19,
+          "stress": 5131.57
+        }
+      ]
+    },
+    {
+      "name": "Efficient trend",
+      "group": "Pattern",
+      "signals": 120,
+      "full": {
+        "closed": 119,
+        "wins": 53,
+        "net": -4803.29,
+        "stress": -12532.54,
+        "late_closed": 119,
+        "late": -29080.25,
+        "late_stress": -36809.65,
+        "drawdown": 16873.15,
+        "trim": -13642.95
+      },
+      "primary": {
+        "closed": 41,
+        "wins": 22,
+        "net": 11584.9,
+        "stress": 8921.89,
+        "late_closed": 41,
+        "late": -8887.61,
+        "late_stress": -11550.68,
+        "drawdown": 11040.97,
+        "trim": 2911.88
+      },
+      "interval": [
+        -43944.74,
+        34109.58
+      ],
+      "adjusted_p": 1.0,
+      "quarterly": [
+        {
+          "closed": 11,
+          "net": 721.63,
+          "stress": 7.15
+        },
+        {
+          "closed": 10,
+          "net": -8640.63,
+          "stress": -9290.14
+        },
+        {
+          "closed": 11,
+          "net": -2749.54,
+          "stress": -3464.01
+        },
+        {
+          "closed": 13,
+          "net": 7422.1,
+          "stress": 6577.74
+        },
+        {
+          "closed": 15,
+          "net": -2979.4,
+          "stress": -3953.69
+        },
+        {
+          "closed": 11,
+          "net": -3699.7,
+          "stress": -4414.16
+        },
+        {
+          "closed": 11,
+          "net": 2714.07,
+          "stress": 1999.6
+        },
+        {
+          "closed": 11,
+          "net": 4593.55,
+          "stress": 3879.07
+        },
+        {
+          "closed": 6,
+          "net": 3510.98,
+          "stress": 3121.28
+        },
+        {
+          "closed": 10,
+          "net": -5845.09,
+          "stress": -6494.62
+        },
+        {
+          "closed": 10,
+          "net": 148.74,
+          "stress": -500.76
+        }
+      ]
+    },
+    {
+      "name": "Double turn",
+      "group": "Pattern",
+      "signals": 7,
+      "full": {
+        "closed": 7,
+        "wins": 3,
+        "net": -4475.21,
+        "stress": -4929.87,
+        "late_closed": 7,
+        "late": -3035.38,
+        "late_stress": -3490.05,
+        "drawdown": 9092.97,
+        "trim": -9092.97
+      },
+      "primary": {
+        "closed": 2,
+        "wins": 1,
+        "net": -50.35,
+        "stress": -180.26,
+        "late_closed": 2,
+        "late": -831.05,
+        "late_stress": -960.95,
+        "drawdown": 2652.07,
+        "trim": -2652.07
+      },
+      "interval": [
+        -16755.19,
+        6678.13
+      ],
+      "adjusted_p": 1.0,
+      "quarterly": [
+        {
+          "closed": 1,
+          "net": -1628.49,
+          "stress": -1693.44
+        },
+        {
+          "closed": 1,
+          "net": -859.74,
+          "stress": -924.69
+        },
+        {
+          "closed": 0,
+          "net": 0.0,
+          "stress": 0.0
+        },
+        {
+          "closed": 1,
+          "net": -3952.67,
+          "stress": -4017.62
+        },
+        {
+          "closed": 2,
+          "net": -50.35,
+          "stress": -180.26
+        },
+        {
+          "closed": 0,
+          "net": 0.0,
+          "stress": 0.0
+        },
+        {
+          "closed": 0,
+          "net": 0.0,
+          "stress": 0.0
+        },
+        {
+          "closed": 0,
+          "net": 0.0,
+          "stress": 0.0
+        },
+        {
+          "closed": 1,
+          "net": 1671.72,
+          "stress": 1606.77
+        },
+        {
+          "closed": 1,
+          "net": 344.32,
+          "stress": 279.37
+        },
+        {
+          "closed": 0,
+          "net": 0.0,
+          "stress": 0.0
+        }
+      ]
+    },
+    {
+      "name": "Pullback",
+      "group": "Pattern",
+      "signals": 24,
+      "full": {
+        "closed": 24,
+        "wins": 10,
+        "net": -2461.72,
+        "stress": -4020.56,
+        "late_closed": 24,
+        "late": -6654.92,
+        "late_stress": -8213.78,
+        "drawdown": 13322.29,
+        "trim": -13354.8
+      },
+      "primary": {
+        "closed": 10,
+        "wins": 4,
+        "net": -2637.77,
+        "stress": -3287.28,
+        "late_closed": 10,
+        "late": -6900.3,
+        "late_stress": -7549.82,
+        "drawdown": 6438.31,
+        "trim": -7732.23
+      },
+      "interval": [
+        -20896.63,
+        16857.14
+      ],
+      "adjusted_p": 1.0,
+      "quarterly": [
+        {
+          "closed": 2,
+          "net": -3282.31,
+          "stress": -3412.22
+        },
+        {
+          "closed": 3,
+          "net": -4152.69,
+          "stress": -4347.54
+        },
+        {
+          "closed": 0,
+          "net": 0.0,
+          "stress": 0.0
+        },
+        {
+          "closed": 4,
+          "net": -4319.93,
+          "stress": -4579.74
+        },
+        {
+          "closed": 4,
+          "net": 2115.51,
+          "stress": 1855.71
+        },
+        {
+          "closed": 3,
+          "net": 2619.77,
+          "stress": 2424.91
+        },
+        {
+          "closed": 1,
+          "net": 1596.61,
+          "stress": 1531.65
+        },
+        {
+          "closed": 1,
+          "net": 2277.22,
+          "stress": 2212.27
+        },
+        {
+          "closed": 1,
+          "net": 1766.39,
+          "stress": 1701.44
+        },
+        {
+          "closed": 5,
+          "net": -1082.29,
+          "stress": -1407.04
+        },
+        {
+          "closed": 0,
+          "net": 0.0,
+          "stress": 0.0
+        }
+      ]
+    },
+    {
+      "name": "Squeeze break",
+      "group": "Pattern",
+      "signals": 30,
+      "full": {
+        "closed": 30,
+        "wins": 7,
+        "net": -27218.25,
+        "stress": -29166.82,
+        "late_closed": 30,
+        "late": -23450.68,
+        "late_stress": -25399.31,
+        "drawdown": 27517.58,
+        "trim": -36388.25
+      },
+      "primary": {
+        "closed": 14,
+        "wins": 2,
+        "net": -14773.97,
+        "stress": -15683.31,
+        "late_closed": 14,
+        "late": -11369.71,
+        "late_stress": -12279.07,
+        "drawdown": 14773.97,
+        "trim": -21438.49
+      },
+      "interval": [
+        -48273.46,
+        -7263.88
+      ],
+      "adjusted_p": 1.0,
+      "quarterly": [
+        {
+          "closed": 5,
+          "net": -5492.06,
+          "stress": -5816.82
+        },
+        {
+          "closed": 3,
+          "net": -8941.53,
+          "stress": -9136.38
+        },
+        {
+          "closed": 3,
+          "net": 247.2,
+          "stress": 52.35
+        },
+        {
+          "closed": 4,
+          "net": -1776.24,
+          "stress": -2036.05
+        },
+        {
+          "closed": 0,
+          "net": 0.0,
+          "stress": 0.0
+        },
+        {
+          "closed": 2,
+          "net": 1234.8,
+          "stress": 1104.89
+        },
+        {
+          "closed": 5,
+          "net": -2777.96,
+          "stress": -3102.73
+        },
+        {
+          "closed": 2,
+          "net": 142.87,
+          "stress": 12.96
+        },
+        {
+          "closed": 1,
+          "net": -3101.07,
+          "stress": -3166.03
+        },
+        {
+          "closed": 4,
+          "net": -4666.63,
+          "stress": -4926.43
+        },
+        {
+          "closed": 1,
+          "net": -2087.63,
+          "stress": -2152.58
+        }
+      ]
+    },
+    {
+      "name": "Late impulse",
+      "group": "Pattern",
+      "signals": 95,
+      "full": {
+        "closed": 95,
+        "wins": 40,
+        "net": -1040.92,
+        "stress": -7211.39,
+        "late_closed": 95,
+        "late": 15056.7,
+        "late_stress": 8886.23,
+        "drawdown": 21278.05,
+        "trim": -15936.55
+      },
+      "primary": {
+        "closed": 32,
+        "wins": 15,
+        "net": 3736.54,
+        "stress": 1658.09,
+        "late_closed": 32,
+        "late": -210.23,
+        "late_stress": -2288.66,
+        "drawdown": 6350.98,
+        "trim": -5643.33
+      },
+      "interval": [
+        -36726.65,
+        37050.29
+      ],
+      "adjusted_p": 1.0,
+      "quarterly": [
+        {
+          "closed": 16,
+          "net": 16281.33,
+          "stress": 15242.09
+        },
+        {
+          "closed": 8,
+          "net": -5480.5,
+          "stress": -6000.1
+        },
+        {
+          "closed": 8,
+          "net": 6519.77,
+          "stress": 6000.16
+        },
+        {
+          "closed": 11,
+          "net": -6517.9,
+          "stress": -7232.38
+        },
+        {
+          "closed": 9,
+          "net": 2838.95,
+          "stress": 2254.39
+        },
+        {
+          "closed": 9,
+          "net": -3052.36,
+          "stress": -3636.92
+        },
+        {
+          "closed": 5,
+          "net": -4866.75,
+          "stress": -5191.53
+        },
+        {
+          "closed": 5,
+          "net": 2395.92,
+          "stress": 2071.14
+        },
+        {
+          "closed": 11,
+          "net": -2256.47,
+          "stress": -2970.93
+        },
+        {
+          "closed": 12,
+          "net": -6109.6,
+          "stress": -6889.05
+        },
+        {
+          "closed": 1,
+          "net": -793.31,
+          "stress": -858.26
+        }
+      ]
+    },
+    {
+      "name": "Staircase",
+      "group": "Pattern",
+      "signals": 148,
+      "full": {
+        "closed": 146,
+        "wins": 59,
+        "net": -20889.8,
+        "stress": -30372.83,
+        "late_closed": 147,
+        "late": -31887.79,
+        "late_stress": -41435.77,
+        "drawdown": 34297.63,
+        "trim": -33136.21
+      },
+      "primary": {
+        "closed": 52,
+        "wins": 27,
+        "net": 16394.21,
+        "stress": 13016.68,
+        "late_closed": 52,
+        "late": 335.83,
+        "late_stress": -3041.64,
+        "drawdown": 14802.0,
+        "trim": 6099.6
+      },
+      "interval": [
+        -64187.32,
+        23550.37
+      ],
+      "adjusted_p": 1.0,
+      "quarterly": [
+        {
+          "closed": 10,
+          "net": -5797.94,
+          "stress": -6447.48
+        },
+        {
+          "closed": 14,
+          "net": -18818.13,
+          "stress": -19727.44
+        },
+        {
+          "closed": 12,
+          "net": -6953.1,
+          "stress": -7732.52
+        },
+        {
+          "closed": 22,
+          "net": 3869.14,
+          "stress": 2440.18
+        },
+        {
+          "closed": 20,
+          "net": 2108.89,
+          "stress": 809.84
+        },
+        {
+          "closed": 16,
+          "net": -2265.12,
+          "stress": -3304.36
+        },
+        {
+          "closed": 9,
+          "net": 2513.99,
+          "stress": 1929.41
+        },
+        {
+          "closed": 11,
+          "net": 10321.35,
+          "stress": 9606.88
+        },
+        {
+          "closed": 11,
+          "net": 5444.53,
+          "stress": 4730.08
+        },
+        {
+          "closed": 15,
+          "net": -11064.78,
+          "stress": -12039.07
+        },
+        {
+          "closed": 6,
+          "net": -248.63,
+          "stress": -638.35
+        }
+      ]
+    },
+    {
+      "name": "Opening reversal",
+      "group": "Pattern",
+      "signals": 36,
+      "full": {
+        "closed": 36,
+        "wins": 13,
+        "net": -7164.77,
+        "stress": -9503.05,
+        "late_closed": 36,
+        "late": -1933.79,
+        "late_stress": -4272.04,
+        "drawdown": 14659.02,
+        "trim": -15209.05
+      },
+      "primary": {
+        "closed": 9,
+        "wins": 3,
+        "net": -3776.85,
+        "stress": -4361.41,
+        "late_closed": 9,
+        "late": -1303.5,
+        "late_stress": -1888.06,
+        "drawdown": 8252.27,
+        "trim": -10223.74
+      },
+      "interval": [
+        -25656.68,
+        12510.03
+      ],
+      "adjusted_p": 1.0,
+      "quarterly": [
+        {
+          "closed": 4,
+          "net": 1952.17,
+          "stress": 1692.35
+        },
+        {
+          "closed": 4,
+          "net": 39.39,
+          "stress": -220.41
+        },
+        {
+          "closed": 3,
+          "net": 966.51,
+          "stress": 771.66
+        },
+        {
+          "closed": 5,
+          "net": -8113.03,
+          "stress": -8437.81
+        },
+        {
+          "closed": 5,
+          "net": -1514.24,
+          "stress": -1838.99
+        },
+        {
+          "closed": 4,
+          "net": 452.65,
+          "stress": 192.84
+        },
+        {
+          "closed": 3,
+          "net": -2119.38,
+          "stress": -2314.25
+        },
+        {
+          "closed": 1,
+          "net": -1388.24,
+          "stress": -1453.19
+        },
+        {
+          "closed": 4,
+          "net": 3002.03,
+          "stress": 2742.23
+        },
+        {
+          "closed": 3,
+          "net": -442.63,
+          "stress": -637.48
+        },
+        {
+          "closed": 0,
+          "net": 0.0,
+          "stress": 0.0
+        }
+      ]
+    },
+    {
+      "name": "Fade \u00b7 Range break",
+      "group": "Pattern",
+      "signals": 276,
+      "full": {
+        "closed": 274,
+        "wins": 106,
+        "net": -44400.84,
+        "stress": -62197.76,
+        "late_closed": 274,
+        "late": -72175.7,
+        "late_stress": -89972.55,
+        "drawdown": 53083.45,
+        "trim": -62031.07
+      },
+      "primary": {
+        "closed": 98,
+        "wins": 40,
+        "net": -6953.59,
+        "stress": -13318.88,
+        "late_closed": 98,
+        "late": -19822.21,
+        "late_stress": -26187.55,
+        "drawdown": 16064.53,
+        "trim": -21511.59
+      },
+      "interval": [
+        -105733.6,
+        12789.23
+      ],
+      "adjusted_p": 1.0,
+      "quarterly": [
+        {
+          "closed": 33,
+          "net": -23752.33,
+          "stress": -25895.78
+        },
+        {
+          "closed": 21,
+          "net": -5296.95,
+          "stress": -6660.94
+        },
+        {
+          "closed": 24,
+          "net": -1492.93,
+          "stress": -3051.75
+        },
+        {
+          "closed": 29,
+          "net": -4651.87,
+          "stress": -6535.49
+        },
+        {
+          "closed": 30,
+          "net": 179.96,
+          "stress": -1768.62
+        },
+        {
+          "closed": 25,
+          "net": 2431.57,
+          "stress": 807.76
+        },
+        {
+          "closed": 21,
+          "net": 1725.41,
+          "stress": 361.41
+        },
+        {
+          "closed": 22,
+          "net": -8027.25,
+          "stress": -9456.2
+        },
+        {
+          "closed": 25,
+          "net": -3506.49,
+          "stress": -5130.3
+        },
+        {
+          "closed": 27,
+          "net": -8054.41,
+          "stress": -9808.14
+        },
+        {
+          "closed": 17,
+          "net": 6044.45,
+          "stress": 4940.29
+        }
+      ]
+    },
+    {
+      "name": "Fade \u00b7 Failed break",
+      "group": "Pattern",
+      "signals": 66,
+      "full": {
+        "closed": 66,
+        "wins": 23,
+        "net": -11585.22,
+        "stress": -15872.05,
+        "late_closed": 66,
+        "late": -19923.09,
+        "late_stress": -24209.9,
+        "drawdown": 24100.11,
+        "trim": -24697.03
+      },
+      "primary": {
+        "closed": 27,
+        "wins": 11,
+        "net": -4343.33,
+        "stress": -6097.03,
+        "late_closed": 27,
+        "late": -7367.0,
+        "late_stress": -9120.67,
+        "drawdown": 7830.31,
+        "trim": -12079.36
+      },
+      "interval": [
+        -41893.78,
+        20877.68
+      ],
+      "adjusted_p": 1.0,
+      "quarterly": [
+        {
+          "closed": 3,
+          "net": -4426.18,
+          "stress": -4621.04
+        },
+        {
+          "closed": 7,
+          "net": 2053.69,
+          "stress": 1599.03
+        },
+        {
+          "closed": 5,
+          "net": 3289.51,
+          "stress": 2964.74
+        },
+        {
+          "closed": 6,
+          "net": 2780.38,
+          "stress": 2390.68
+        },
+        {
+          "closed": 10,
+          "net": 1071.41,
+          "stress": 421.89
+        },
+        {
+          "closed": 3,
+          "net": -7301.93,
+          "stress": -7496.79
+        },
+        {
+          "closed": 5,
+          "net": -3845.31,
+          "stress": -4170.07
+        },
+        {
+          "closed": 6,
+          "net": 4938.85,
+          "stress": 4549.14
+        },
+        {
+          "closed": 8,
+          "net": -10856.65,
+          "stress": -11376.26
+        },
+        {
+          "closed": 9,
+          "net": 3056.52,
+          "stress": 2471.96
+        },
+        {
+          "closed": 4,
+          "net": -2345.51,
+          "stress": -2605.33
+        }
+      ]
+    },
+    {
+      "name": "Fade \u00b7 V turn",
+      "group": "Pattern",
+      "signals": 95,
+      "full": {
+        "closed": 94,
+        "wins": 36,
+        "net": -21735.14,
+        "stress": -27840.62,
+        "late_closed": 94,
+        "late": -19750.39,
+        "late_stress": -25855.9,
+        "drawdown": 31852.84,
+        "trim": -34523.47
+      },
+      "primary": {
+        "closed": 45,
+        "wins": 14,
+        "net": -23778.56,
+        "stress": -26701.38,
+        "late_closed": 45,
+        "late": -11226.29,
+        "late_stress": -14149.12,
+        "drawdown": 26250.18,
+        "trim": -34491.57
+      },
+      "interval": [
+        -56217.04,
+        14691.58
+      ],
+      "adjusted_p": 1.0,
+      "quarterly": [
+        {
+          "closed": 3,
+          "net": -2424.68,
+          "stress": -2619.53
+        },
+        {
+          "closed": 9,
+          "net": -5708.05,
+          "stress": -6292.61
+        },
+        {
+          "closed": 7,
+          "net": 3276.56,
+          "stress": 2821.89
+        },
+        {
+          "closed": 12,
+          "net": 12945.74,
+          "stress": 12166.32
+        },
+        {
+          "closed": 12,
+          "net": -8664.61,
+          "stress": -9444.03
+        },
+        {
+          "closed": 12,
+          "net": -3952.4,
+          "stress": -4731.84
+        },
+        {
+          "closed": 9,
+          "net": 174.0,
+          "stress": -410.56
+        },
+        {
+          "closed": 7,
+          "net": -6020.45,
+          "stress": -6475.11
+        },
+        {
+          "closed": 8,
+          "net": -4370.82,
+          "stress": -4890.43
+        },
+        {
+          "closed": 7,
+          "net": 1814.7,
+          "stress": 1360.02
+        },
+        {
+          "closed": 8,
+          "net": -8805.13,
+          "stress": -9324.74
+        }
+      ]
+    },
+    {
+      "name": "Fade \u00b7 Efficient trend",
+      "group": "Pattern",
+      "signals": 120,
+      "full": {
+        "closed": 119,
+        "wins": 41,
+        "net": -37742.06,
+        "stress": -45471.35,
+        "late_closed": 119,
+        "late": -36360.36,
+        "late_stress": -44089.63,
+        "drawdown": 39652.06,
+        "trim": -51289.7
+      },
+      "primary": {
+        "closed": 41,
+        "wins": 15,
+        "net": -11845.86,
+        "stress": -14508.9,
+        "late_closed": 41,
+        "late": -10826.13,
+        "late_stress": -13489.19,
+        "drawdown": 13755.86,
+        "trim": -21564.63
+      },
+      "interval": [
+        -76488.69,
+        935.79
+      ],
+      "adjusted_p": 1.0,
+      "quarterly": [
+        {
+          "closed": 11,
+          "net": -4407.32,
+          "stress": -5121.78
+        },
+        {
+          "closed": 10,
+          "net": -10287.34,
+          "stress": -10936.86
+        },
+        {
+          "closed": 11,
+          "net": 1708.2,
+          "stress": 993.74
+        },
+        {
+          "closed": 13,
+          "net": -8900.13,
+          "stress": -9744.51
+        },
+        {
+          "closed": 15,
+          "net": -4904.96,
+          "stress": -5879.25
+        },
+        {
+          "closed": 11,
+          "net": 1548.4,
+          "stress": 833.94
+        },
+        {
+          "closed": 11,
+          "net": 3072.56,
+          "stress": 2358.07
+        },
+        {
+          "closed": 11,
+          "net": -1625.05,
+          "stress": -2339.52
+        },
+        {
+          "closed": 6,
+          "net": -9664.14,
+          "stress": -10053.87
+        },
+        {
+          "closed": 10,
+          "net": -264.82,
+          "stress": -914.34
+        },
+        {
+          "closed": 10,
+          "net": -4017.46,
+          "stress": -4666.97
+        }
+      ]
+    },
+    {
+      "name": "Fade \u00b7 Double turn",
+      "group": "Pattern",
+      "signals": 7,
+      "full": {
+        "closed": 7,
+        "wins": 3,
+        "net": -552.95,
+        "stress": -1007.61,
+        "late_closed": 7,
+        "late": -209.91,
+        "late_stress": -664.59,
+        "drawdown": 3589.8,
+        "trim": -5138.88
+      },
+      "primary": {
+        "closed": 2,
+        "wins": 1,
+        "net": 720.27,
+        "stress": 590.37,
+        "late_closed": 2,
+        "late": 1196.56,
+        "late_stress": 1066.66,
+        "drawdown": 1885.49,
+        "trim": -1885.49
+      },
+      "interval": [
+        -8463.45,
+        7911.22
+      ],
+      "adjusted_p": 1.0,
+      "quarterly": [
+        {
+          "closed": 1,
+          "net": 1453.94,
+          "stress": 1388.99
+        },
+        {
+          "closed": 1,
+          "net": -1549.08,
+          "stress": -1614.03
+        },
+        {
+          "closed": 0,
+          "net": 0.0,
+          "stress": 0.0
+        },
+        {
+          "closed": 1,
+          "net": 526.23,
+          "stress": 461.27
+        },
+        {
+          "closed": 2,
+          "net": 720.27,
+          "stress": 590.37
+        },
+        {
+          "closed": 0,
+          "net": 0.0,
+          "stress": 0.0
+        },
+        {
+          "closed": 0,
+          "net": 0.0,
+          "stress": 0.0
+        },
+        {
+          "closed": 0,
+          "net": 0.0,
+          "stress": 0.0
+        },
+        {
+          "closed": 1,
+          "net": -1257.78,
+          "stress": -1322.73
+        },
+        {
+          "closed": 1,
+          "net": -446.53,
+          "stress": -511.48
+        },
+        {
+          "closed": 0,
+          "net": 0.0,
+          "stress": 0.0
+        }
+      ]
+    },
+    {
+      "name": "Fade \u00b7 Pullback",
+      "group": "Pattern",
+      "signals": 24,
+      "full": {
+        "closed": 24,
+        "wins": 8,
+        "net": -9406.49,
+        "stress": -10965.35,
+        "late_closed": 24,
+        "late": -14189.81,
+        "late_stress": -15748.64,
+        "drawdown": 15565.24,
+        "trim": -18556.99
+      },
+      "primary": {
+        "closed": 10,
+        "wins": 3,
+        "net": -6433.41,
+        "stress": -7082.92,
+        "late_closed": 10,
+        "late": -5548.57,
+        "late_stress": -6198.09,
+        "drawdown": 8281.47,
+        "trim": -9990.15
+      },
+      "interval": [
+        -27074.38,
+        9188.17
+      ],
+      "adjusted_p": 1.0,
+      "quarterly": [
+        {
+          "closed": 2,
+          "net": 1934.25,
+          "stress": 1804.34
+        },
+        {
+          "closed": 3,
+          "net": 1049.21,
+          "stress": 854.36
+        },
+        {
+          "closed": 0,
+          "net": 0.0,
+          "stress": 0.0
+        },
+        {
+          "closed": 4,
+          "net": -777.98,
+          "stress": -1037.79
+        },
+        {
+          "closed": 4,
+          "net": -2523.55,
+          "stress": -2783.37
+        },
+        {
+          "closed": 3,
+          "net": -4192.96,
+          "stress": -4387.81
+        },
+        {
+          "closed": 1,
+          "net": -1364.69,
+          "stress": -1429.64
+        },
+        {
+          "closed": 1,
+          "net": -1424.09,
+          "stress": -1489.04
+        },
+        {
+          "closed": 1,
+          "net": -1167.71,
+          "stress": -1232.66
+        },
+        {
+          "closed": 5,
+          "net": -938.97,
+          "stress": -1263.74
+        },
+        {
+          "closed": 0,
+          "net": 0.0,
+          "stress": 0.0
+        }
+      ]
+    },
+    {
+      "name": "Fade \u00b7 Squeeze break",
+      "group": "Pattern",
+      "signals": 30,
+      "full": {
+        "closed": 30,
+        "wins": 16,
+        "net": 13932.56,
+        "stress": 11983.99,
+        "late_closed": 30,
+        "late": 14542.79,
+        "late_stress": 12594.22,
+        "drawdown": 6864.5,
+        "trim": 1330.24
+      },
+      "primary": {
+        "closed": 14,
+        "wins": 8,
+        "net": 3960.29,
+        "stress": 3050.96,
+        "late_closed": 14,
+        "late": 1799.7,
+        "late_stress": 890.37,
+        "drawdown": 3800.69,
+        "trim": -3007.48
+      },
+      "interval": [
+        -6099.88,
+        37161.59
+      ],
+      "adjusted_p": 0.90202,
+      "quarterly": [
+        {
+          "closed": 5,
+          "net": 2211.91,
+          "stress": 1887.15
+        },
+        {
+          "closed": 3,
+          "net": 332.83,
+          "stress": 137.97
+        },
+        {
+          "closed": 3,
+          "net": 1868.16,
+          "stress": 1673.31
+        },
+        {
+          "closed": 4,
+          "net": 3235.49,
+          "stress": 2975.68
+        },
+        {
+          "closed": 0,
+          "net": 0.0,
+          "stress": 0.0
+        },
+        {
+          "closed": 2,
+          "net": -3118.14,
+          "stress": -3248.04
+        },
+        {
+          "closed": 5,
+          "net": -578.03,
+          "stress": -902.79
+        },
+        {
+          "closed": 2,
+          "net": 538.87,
+          "stress": 408.95
+        },
+        {
+          "closed": 1,
+          "net": 2941.7,
+          "stress": 2876.75
+        },
+        {
+          "closed": 4,
+          "net": 5027.4,
+          "stress": 4767.59
+        },
+        {
+          "closed": 1,
+          "net": 1472.37,
+          "stress": 1407.42
+        }
+      ]
+    },
+    {
+      "name": "Fade \u00b7 Late impulse",
+      "group": "Pattern",
+      "signals": 95,
+      "full": {
+        "closed": 94,
+        "wins": 30,
+        "net": -55047.43,
+        "stress": -61152.96,
+        "late_closed": 93,
+        "late": -48619.21,
+        "late_stress": -54659.75,
+        "drawdown": 55267.25,
+        "trim": -66427.2
+      },
+      "primary": {
+        "closed": 32,
+        "wins": 8,
+        "net": -25401.11,
+        "stress": -27479.55,
+        "late_closed": 31,
+        "late": -17987.8,
+        "late_stress": -20001.31,
+        "drawdown": 27311.11,
+        "trim": -33762.47
+      },
+      "interval": [
+        -91216.2,
+        -21586.38
+      ],
+      "adjusted_p": 1.0,
+      "quarterly": [
+        {
+          "closed": 16,
+          "net": -23305.87,
+          "stress": -24345.12
+        },
+        {
+          "closed": 7,
+          "net": -3265.12,
+          "stress": -3719.79
+        },
+        {
+          "closed": 8,
+          "net": -1642.53,
+          "stress": -2162.13
+        },
+        {
+          "closed": 11,
+          "net": -10210.5,
+          "stress": -10924.98
+        },
+        {
+          "closed": 9,
+          "net": -3075.82,
+          "stress": -3660.4
+        },
+        {
+          "closed": 9,
+          "net": -6314.28,
+          "stress": -6898.85
+        },
+        {
+          "closed": 5,
+          "net": 4117.57,
+          "stress": 3792.81
+        },
+        {
+          "closed": 5,
+          "net": -3645.55,
+          "stress": -3970.32
+        },
+        {
+          "closed": 11,
+          "net": 720.02,
+          "stress": 5.55
+        },
+        {
+          "closed": 12,
+          "net": -7277.58,
+          "stress": -8057.01
+        },
+        {
+          "closed": 1,
+          "net": -1147.77,
+          "stress": -1212.72
+        }
+      ]
+    },
+    {
+      "name": "Fade \u00b7 Staircase",
+      "group": "Pattern",
+      "signals": 148,
+      "full": {
+        "closed": 147,
+        "wins": 57,
+        "net": -15595.7,
+        "stress": -25143.69,
+        "late_closed": 147,
+        "late": -29092.18,
+        "late_stress": -38640.09,
+        "drawdown": 25508.76,
+        "trim": -30833.04
+      },
+      "primary": {
+        "closed": 52,
+        "wins": 19,
+        "net": -2369.05,
+        "stress": -5746.56,
+        "late_closed": 52,
+        "late": 3897.41,
+        "late_stress": 519.9,
+        "drawdown": 11949.13,
+        "trim": -16862.93
+      },
+      "interval": [
+        -58282.6,
+        26719.11
+      ],
+      "adjusted_p": 1.0,
+      "quarterly": [
+        {
+          "closed": 10,
+          "net": -4693.37,
+          "stress": -5342.88
+        },
+        {
+          "closed": 14,
+          "net": 3212.79,
+          "stress": 2303.45
+        },
+        {
+          "closed": 12,
+          "net": 8526.27,
+          "stress": 7746.86
+        },
+        {
+          "closed": 22,
+          "net": -4309.54,
+          "stress": -5738.5
+        },
+        {
+          "closed": 20,
+          "net": -869.66,
+          "stress": -2168.74
+        },
+        {
+          "closed": 16,
+          "net": 4172.32,
+          "stress": 3133.09
+        },
+        {
+          "closed": 9,
+          "net": 1193.64,
+          "stress": 609.06
+        },
+        {
+          "closed": 11,
+          "net": -9546.28,
+          "stress": -10260.73
+        },
+        {
+          "closed": 12,
+          "net": -7853.73,
+          "stress": -8633.16
+        },
+        {
+          "closed": 15,
+          "net": -931.16,
+          "stress": -1905.46
+        },
+        {
+          "closed": 6,
+          "net": -4496.98,
+          "stress": -4886.68
+        }
+      ]
+    },
+    {
+      "name": "Fade \u00b7 Opening reversal",
+      "group": "Pattern",
+      "signals": 36,
+      "full": {
+        "closed": 35,
+        "wins": 14,
+        "net": -2527.05,
+        "stress": -4800.39,
+        "late_closed": 35,
+        "late": -16765.3,
+        "late_stress": -19038.68,
+        "drawdown": 14567.75,
+        "trim": -17247.08
+      },
+      "primary": {
+        "closed": 9,
+        "wins": 4,
+        "net": 3161.25,
+        "stress": 2576.69,
+        "late_closed": 9,
+        "late": -15.89,
+        "late_stress": -600.47,
+        "drawdown": 7134.62,
+        "trim": -8741.13
+      },
+      "interval": [
+        -25879.13,
+        22168.73
+      ],
+      "adjusted_p": 1.0,
+      "quarterly": [
+        {
+          "closed": 4,
+          "net": -5576.27,
+          "stress": -5836.1
+        },
+        {
+          "closed": 3,
+          "net": 1881.7,
+          "stress": 1686.85
+        },
+        {
+          "closed": 3,
+          "net": 1438.25,
+          "stress": 1243.4
+        },
+        {
+          "closed": 5,
+          "net": 9529.21,
+          "stress": 9204.45
+        },
+        {
+          "closed": 5,
+          "net": 3512.93,
+          "stress": 3188.17
+        },
+        {
+          "closed": 4,
+          "net": -5901.02,
+          "stress": -6160.83
+        },
+        {
+          "closed": 3,
+          "net": -2045.42,
+          "stress": -2240.27
+        },
+        {
+          "closed": 1,
+          "net": 1909.3,
+          "stress": 1844.35
+        },
+        {
+          "closed": 4,
+          "net": -4565.21,
+          "stress": -4825.03
+        },
+        {
+          "closed": 3,
+          "net": -2710.52,
+          "stress": -2905.38
+        },
+        {
+          "closed": 0,
+          "net": 0.0,
+          "stress": 0.0
+        }
+      ]
+    },
+    {
+      "name": "Always call",
+      "group": "Control",
+      "signals": 661,
+      "full": {
+        "closed": 658,
+        "wins": 267,
+        "net": -77189.71,
+        "stress": -119928.11,
+        "late_closed": 657,
+        "late": -117282.54,
+        "late_stress": -159956.21,
+        "drawdown": 91963.42,
+        "trim": -96601.86
+      },
+      "primary": {
+        "closed": 258,
+        "wins": 117,
+        "net": 4700.14,
+        "stress": -12057.42,
+        "late_closed": 257,
+        "late": -24784.89,
+        "late_stress": -41477.68,
+        "drawdown": 22941.83,
+        "trim": -9074.14
+      },
+      "interval": [
+        -170585.27,
+        13637.21
+      ],
+      "adjusted_p": 1.0,
+      "quarterly": [
+        {
+          "closed": 59,
+          "net": -23464.56,
+          "stress": -27296.74
+        },
+        {
+          "closed": 55,
+          "net": -5174.2,
+          "stress": -8746.54
+        },
+        {
+          "closed": 61,
+          "net": 21286.38,
+          "stress": 17324.37
+        },
+        {
+          "closed": 59,
+          "net": -40178.03,
+          "stress": -44010.22
+        },
+        {
+          "closed": 61,
+          "net": 8530.27,
+          "stress": 4568.19
+        },
+        {
+          "closed": 58,
+          "net": -3528.41,
+          "stress": -7295.65
+        },
+        {
+          "closed": 64,
+          "net": -25929.7,
+          "stress": -30086.67
+        },
+        {
+          "closed": 60,
+          "net": 10714.33,
+          "stress": 6817.2
+        },
+        {
+          "closed": 57,
+          "net": -6960.18,
+          "stress": -10662.39
+        },
+        {
+          "closed": 59,
+          "net": -13019.3,
+          "stress": -16851.48
+        },
+        {
+          "closed": 65,
+          "net": 533.69,
+          "stress": -3688.18
+        }
+      ]
+    },
+    {
+      "name": "Always put",
+      "group": "Control",
+      "signals": 661,
+      "full": {
+        "closed": 659,
+        "wins": 255,
+        "net": -68386.79,
+        "stress": -111190.22,
+        "late_closed": 660,
+        "late": -87766.43,
+        "late_stress": -130634.97,
+        "drawdown": 74070.96,
+        "trim": -88930.93
+      },
+      "primary": {
+        "closed": 258,
+        "wins": 92,
+        "net": -49969.17,
+        "stress": -66726.8,
+        "late_closed": 258,
+        "late": -53297.94,
+        "late_stress": -70055.64,
+        "drawdown": 58203.65,
+        "trim": -68407.6
+      },
+      "interval": [
+        -162789.61,
+        30480.67
+      ],
+      "adjusted_p": 1.0,
+      "quarterly": [
+        {
+          "closed": 59,
+          "net": -5524.15,
+          "stress": -9356.39
+        },
+        {
+          "closed": 57,
+          "net": -23183.96,
+          "stress": -26886.18
+        },
+        {
+          "closed": 61,
+          "net": -23483.72,
+          "stress": -27445.73
+        },
+        {
+          "closed": 59,
+          "net": 32600.52,
+          "stress": 28768.36
+        },
+        {
+          "closed": 61,
+          "net": -5153.99,
+          "stress": -9116.1
+        },
+        {
+          "closed": 58,
+          "net": -13967.33,
+          "stress": -17734.59
+        },
+        {
+          "closed": 64,
+          "net": 7644.53,
+          "stress": 3487.6
+        },
+        {
+          "closed": 60,
+          "net": -16507.56,
+          "stress": -20404.66
+        },
+        {
+          "closed": 56,
+          "net": -398.91,
+          "stress": -4036.23
+        },
+        {
+          "closed": 59,
+          "net": -11344.53,
+          "stress": -15176.74
+        },
+        {
+          "closed": 65,
+          "net": -9067.69,
+          "stress": -13289.56
+        }
+      ]
+    }
+  ]
+}

@@ -263,3 +263,22 @@ summary{cursor:pointer;display:list-item}
 #lab summary:hover{text-decoration:underline}
 #lab .row{max-width:540px}
 #allFamilies{padding-bottom:0;border-bottom:none}
+#review .between{flex-wrap:wrap}
+#review summary,#experiments summary{font-size:14px;color:var(--green)}
+#review details{padding-bottom:0;border-bottom:0}
+#review blockquote{font-size:14px;padding-left:14px;border-left:2px solid var(--green);margin:10px 0}
+.quarter-chart{display:flex;margin:14px 0 10px;padding:0 2px}
+.quarter{flex:1;min-width:0;text-align:center;font-size:12px;line-height:1.35;color:var(--dim)}
+.quarter svg{display:block;margin:0 auto 5px;height:136px;width:100%;max-width:58px}
+.quarter span{display:block}
+.quarter span:last-child{font-size:11px;color:var(--soft)}
+.quarter:hover{background:var(--raised);color:var(--text);border-radius:6px}
+#quarterPlot .legend{justify-content:center}
+#experiments .lab-controls{flex-wrap:wrap}
+#experiments details:last-child{padding-bottom:0;border-bottom:none}
+@media(max-width:540px){
+ .quarter,.quarter span:last-child{font-size:10px}
+ .quarter svg{height:106px}
+ #quarterPlot .legend{gap:10px}
+ #quarterPlot .legend span{font-size:12px}
+}

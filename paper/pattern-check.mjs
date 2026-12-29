@@ -1,11 +1,8 @@
 // Seeded property check for the scanner only. Synthetic paths never enter research or P&L.
 import assert from 'node:assert/strict';
-import {classify} from './patterns.mjs';
+import {classify,directionPairs} from './patterns.mjs';
 
-const opposite={
-  'Upside breakout':'Downside breakout','Failed upside break':'Failed downside break',
-  'V recovery':'Inverted V','Rising trend':'Falling trend','Tight range':'Tight range','Mixed':'Mixed'
-};
+const opposite={...Object.fromEntries(Object.values(directionPairs)),'Tight range':'Tight range','Mixed':'Mixed'};
 for(const [up,down] of Object.entries(opposite))opposite[down]=up;
 const count=1_000_000;
 let seed=51329;

@@ -94,6 +94,7 @@ test('all ticks use read-only market routes and no credential persists',async()=
   const s=await tick();
   assert.equal(s.status,'CLOSED');
   assert(s.closed.net>0);
+  assert(s.closed.stress<s.closed.net);
   assert.equal(s.closed.reason,'Target');
   assert.deepEqual((await tick()).closed,s.closed);
   assert.equal(s.events.filter(e=>e.event==='Paper entry').length,1);

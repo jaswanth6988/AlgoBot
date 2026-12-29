@@ -33,6 +33,7 @@ for(const t of report.ml_journal){
       trades++;
       assert.equal(i,t.exit_minute,t.day);
       assert(Math.abs(mark.net-t.net)<.011,t.day);
+      assert(Math.abs(settle(opening,exit,SIZE,1).net-t.stress)<.011,t.day);
       if(premium>25000){
         assert.equal(capped.reason,'Premium cap');
         exclusions++;

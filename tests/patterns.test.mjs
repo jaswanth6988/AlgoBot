@@ -4,7 +4,7 @@ import {mkdtempSync,readFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {once} from 'node:events';
-import {classify,replayPatterns,scanMorning} from '../paper/patterns.mjs';
+import {directionPairs,directions,classify,replayPatterns,scanMorning} from '../paper/patterns.mjs';
 import {localDesk,offline} from '../paper/local.mjs';
 
 const read=name=>JSON.parse(readFileSync(new URL('../fno/'+name+'.json',import.meta.url)));
@@ -14,8 +14,8 @@ const path=[0,2,4,6,8,10,12,14,20];
 
 test('morning rules distinguish directional, failed, reversal and quiet paths',()=>{
   const cases=[
-    [path,['Upside breakout','Rising trend']],
-    [[0,-2,-4,-6,-8,-10,-12,-14,-20],['Downside breakout','Falling trend']],
+    [path,['Upside breakout','Rising trend','Upside squeeze break','Rising staircase']],
+    [[0,-2,-4,-6,-8,-10,-12,-14,-20],['Downside breakout','Falling trend','Downside squeeze break','Falling staircase']],
     [[0,2,4,6,8,15,22,12,7],['Failed upside break']],
     [[0,-2,-4,-6,-8,-15,-22,-12,-7],['Failed downside break']],
     [[0,-4,-8,-9,-13,-10,-8,-4,0],['V recovery','Tight range']],
@@ -101,4 +101,27 @@ test('loopback desk serves historical views and refuses foreign requests or forg
   assert(html.includes('id="snapshot"'));
   assert(!html.includes('<script src='));
   assert(!html.includes('"training":'));
+});
+
+test('new morning pairs mirror both ways and ambiguous breaks stay neutral',()=>{
+  const cases={
+    'Double turn':[0,-9,-2,3,0,-8,-1,6,7],
+    'Pullback':[0,3,9,10,13,6,7,9,16],
+    'Squeeze break':[0,1,-2,0,2,6,8,9,12],
+    'Late impulse':[0,3,1,0,1,2,0,6,12],
+    'Staircase':[0,1,2,3,4,5,6,7,8],
+    'Opening reversal':[0,-15,-9,-8,-4,-1,2,6,8]
+  };
+  for(const [family,p] of Object.entries(cases)){
+    const i=Object.keys(directionPairs).indexOf(family);
+    assert.equal(directions(p)[i],1);
+    assert.equal(directions(p.map(x=>-x))[i],-1);
+    assert(classify(p).includes(directionPairs[family][0]));
+    assert(classify(p.map(x=>-x)).includes(directionPairs[family][1]));
+  }
+  assert.equal(directions([0,1,-1,1,0,10,-10,1,0])[1],0);
+  assert(!classify([0,-9,-2,3,0,-8,-1,4,4]).includes('Double bottom'));
+  assert(!classify([0,3,9,10,13,0,7,9,16]).includes('Bullish pullback'));
+  assert.deepEqual(classify([0,1,2,3,,5,6,7,8]),[]);
+  assert.deepEqual(directions(null),Array(10).fill(0));
 });

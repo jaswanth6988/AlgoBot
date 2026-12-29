@@ -9,10 +9,58 @@ const patternRules = {
   'Rising trend': 'Spot gained at least 15 bp with net movement at least 60% of total travel.',
   'Falling trend': 'Spot lost at least 15 bp with net movement at least 60% of total travel.',
   'Tight range': 'The entire morning path spans at most 15 bp.',
+  'Double bottom': 'Two local lows at least 5 bp below the open, within 5 bp of each other. Bounce at least 8 bp between them, then finish 2 bp above that bounce.',
+  'Double top': 'Two local highs at least 5 bp above the open, within 5 bp of each other. Dip at least 8 bp between them, then finish 2 bp below that dip.',
+  'Bullish pullback': 'Up 12 bp by 09:40, pull back at least 6 bp while above the open, then finish at least 2 bp above the 09:40 level.',
+  'Bearish pullback': 'Down 12 bp by 09:40, rebound at least 6 bp while below the open, then finish at least 2 bp below the 09:40 level.',
+  'Upside squeeze break': 'Early range at most 10 bp through 09:40, then finish at least 10 bp above its high.',
+  'Downside squeeze break': 'Early range at most 10 bp through 09:40, then finish at least 10 bp below its low.',
+  'Late surge': 'The final two moves are positive, gain at least 12 bp together and finish at a new high.',
+  'Late selloff': 'The final two moves are negative, lose at least 12 bp together and finish at a new low.',
+  'Rising staircase': 'Each successive group of three observations raises both the high and low by at least 3 bp.',
+  'Falling staircase': 'Each successive group of three observations lowers both the high and low by at least 3 bp.',
+  'Bullish reversal': 'Fall at least 12 bp by 09:40, finish at least 8 bp above the open, and gain at least 5 bp in the last ten minutes.',
+  'Bearish reversal': 'Rise at least 12 bp by 09:40, finish at least 8 bp below the open, and lose at least 5 bp in the last ten minutes.',
   'Mixed': 'No named rule matched the complete path.'
 };
+// First tag is the bullish interpretation. An ambiguous pair has no directional signal.
+const directionPairs = {
+  'Range break':['Upside breakout','Downside breakout'],
+  'Failed break':['Failed downside break','Failed upside break'],
+  'V turn':['V recovery','Inverted V'],
+  'Efficient trend':['Rising trend','Falling trend'],
+  'Double turn':['Double bottom','Double top'],
+  'Pullback':['Bullish pullback','Bearish pullback'],
+  'Squeeze break':['Upside squeeze break','Downside squeeze break'],
+  'Late impulse':['Late surge','Late selloff'],
+  'Staircase':['Rising staircase','Falling staircase'],
+  'Opening reversal':['Bullish reversal','Bearish reversal']
+};
+function directions(p) {
+  const hits=classify(p);
+  return Object.values(directionPairs).map(([up,down])=>Number(hits.includes(up))-Number(hits.includes(down)));
+}
+function doubleBottom(p){
+  const low=i=>p[i]<=-5&&p[i]<p[i-1]&&p[i]<p[i+1];
+  for(let i=1;i<=5;i++)if(low(i)){
+    for(let j=i+2;j<=7;j++)if(low(j)&&Math.abs(p[i]-p[j])<=5){
+      const bounce=Math.max(...p.slice(i+1,j));
+      if(bounce>=Math.max(p[i],p[j])+8&&p[8]>=bounce+2)return true;
+    }
+  }
+  return false;
+}
+function staircase(p){
+  let lo=-Infinity,hi=-Infinity;
+  for(let i=0;i<9;i+=3){
+    const block=p.slice(i,i+3),l=Math.min(...block),h=Math.max(...block);
+    if(l<lo+3||h<hi+3)return false;
+    lo=l;hi=h;
+  }
+  return true;
+}
 function validPath(p) {
-  return Array.isArray(p) && p.length===9 && p[0]===0 && p.every(Number.isFinite);
+  return Array.isArray(p) && p.length===9 && p[0]===0 && Array.from(p).every(Number.isFinite);
 }
 function classify(p) {
   if(!validPath(p))return [];
@@ -30,6 +78,17 @@ function classify(p) {
   if(mid>=10&&mid-last>=10)hits.push('Inverted V');
   if(Math.abs(last)>=15&&Math.abs(last)>=travel*.6)hits.push(last>0?'Rising trend':'Falling trend');
   if(Math.max(...p)-Math.min(...p)<=15)hits.push('Tight range');
+  for(const sign of [1,-1]){
+    const a=sign===1?p:p.map(v=>-v);
+    const trough=Math.min(...a.slice(5,8)),lo=Math.min(...a.slice(0,5)),hi=Math.max(...a.slice(0,5));
+    const add=key=>hits.push(directionPairs[key][sign===1?0:1]);
+    if(doubleBottom(a))add('Double turn');
+    if(a[4]>=12&&trough>0&&trough<=a[4]-6&&a[8]>=a[4]+2)add('Pullback');
+    if(hi-lo<=10&&a[8]>=hi+10)add('Squeeze break');
+    if(a[7]>a[6]&&a[8]>Math.max(...a.slice(0,8))&&a[8]-a[6]>=12)add('Late impulse');
+    if(staircase(a))add('Staircase');
+    if(lo<=-12&&a[8]>=8&&a[8]-a[6]>=5)add('Opening reversal');
+  }
   return hits.length?hits:['Mixed'];
 }
 function scanMorning(day,moves,action,archive) {
@@ -58,4 +117,4 @@ function replayPatterns(archive) {
   }
   return {days,rules:patternRules,count:archive.training.length,cutoff:archive.cutoff};
 }
-export {classify,scanMorning,replayPatterns};
+export {directionPairs,directions,classify,scanMorning,replayPatterns};

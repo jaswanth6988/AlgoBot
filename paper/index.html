@@ -85,6 +85,36 @@
   <div class="between title"><div><h1>Strategy results</h1><div id="range" class="sub"></div></div>
     <div class="switch"><button data-kind="options" class="active" aria-pressed="true">Options</button><button data-kind="futures" aria-pressed="false">Futures</button></div></div>
   <article class="card"><h2>Model check</h2><div id="audit"></div></article>
+  <article class="card spaced" id="experiments">
+    <div class="between"><h2><i data-icon="layers"></i>AI and pattern tests</h2><span class="badge">Research only</span></div>
+    <p id="experimentNote" class="fine"></p>
+    <div class="between lab-controls">
+      <label for="strategy">Inspect a strategy</label>
+      <select id="strategy"></select>
+    </div>
+    <div id="strategyFacts" aria-live="polite"></div>
+    <div id="quarterPlot"></div>
+    <details id="reversal"><summary>V turn sensitivity to the midpoint and threshold</summary><div id="reversalGrid"></div></details>
+    <details><summary>Quarterly results and training cutoffs</summary><div id="folds"></div></details>
+    <div class="between lab-controls">
+      <select id="strategyGroup" aria-label="Compare strategy group">
+        <option value="Model">Model comparisons</option>
+        <option value="Pattern">Pattern rules</option>
+        <option value="Control">Simple benchmarks</option>
+        <option value="All">All strategies</option>
+      </select>
+      <select id="strategyDays" aria-label="Compare trading days">
+        <option value="full">All weekdays</option>
+        <option value="primary">Monday and Wednesday</option>
+      </select>
+    </div>
+    <div id="strategyComparison"></div>
+    <details><summary>How the tests work</summary>
+      <p class="fine">The models estimate a call’s and a put’s net result after double slippage. A tie or two non-positive estimates means no trade. The base ridge model uses 14 features. The other models add the morning path and pattern signals. Four votes requires agreement from at least four of the five models.</p>
+      <p class="fine">Each pattern rule buys a call on a bullish signal and a put on its opposite. Fade reverses that choice. Conflicting signals cancel. The controls buy the same side every eligible day. All methods use one lot, a ₹25,000 debit cap, estimated fees, a 10:10 entry and the same exit rules. Late entry repeats the test at 10:15. See Patterns for definitions.</p>
+      <p class="fine">The adjusted p-value measures evidence against a zero mean after accounting for all strategies in this comparison. We resample blocks of five trading dates together 5,000 times. This cannot correct for earlier experiments or market changes. A low p-value cannot guarantee a future gain.</p>
+    </details>
+  </article>
   <article class="card spaced" id="lab">
     <div class="between"><h2><i data-icon="flask"></i>Strategy lab</h2><span class="badge">Research only</span></div>
     <div id="labSummary"></div>
@@ -108,7 +138,17 @@
     <select id="outcome" aria-label="Filter results"><option value="all">All results</option><option value="win">Wins</option><option value="loss">Losses</option><option value="skip">Skipped</option></select>
     <select id="basket" aria-label="Filter basket"></select>
     <button id="export"><i data-icon="download"></i>Export JSON</button></div></div>
-  <article id="journalList" class="card"></article>
+  <article id="review" class="card">
+    <div class="between"><h2><i data-icon="shield"></i>ChatGPT review</h2>
+      <button id="reviewDownload"><i data-icon="download"></i>Save review</button></div>
+    <div id="reviewStats"></div>
+    <details><summary>What gets shared?</summary>
+      <p class="fine">Nothing is uploaded. The JSON file includes dates, morning moves, patterns, model estimates and simulated results. It excludes tokens, account details, contract IDs and event logs. Inspect it before attaching it to a chat. Never upload your broker token or trading database.</p>
+      <p class="fine">Suggested request</p>
+      <blockquote>Compare the model’s win scores with actual wins. Check losses by pattern, drawdown, costs and dependence on a few big trades. Separate unresolved trades. Propose one paper experiment and explain how to test it on unseen dates.</blockquote>
+    </details>
+  </article>
+  <article id="journalList" class="card spaced"></article>
 </section>
 <section class="tab" id="guide" hidden>
   <div class="title"><div class="eyebrow">QUICK START</div><h1>Run a paper session</h1></div>
@@ -124,6 +164,8 @@
   <p>The paper session uses the machine-learning options model. Futures are research only. Mondays and Wednesdays match the primary research schedule. Tuesdays, Thursdays and Fridays collect observations only. A paper trade is never a broker order.</p>
   <h2>Which model makes the decision?</h2>
   <p>The desk runs two local statistical models per basket. Ridge regression estimates net profit after costs. Logistic regression estimates the chance of a win. The highest positive net estimate wins. Pattern matches and Strategy lab results are for comparison only. No chat model or paid AI API is used.</p>
+  <h2>Getting a second opinion</h2>
+  <p>In Journal, choose Recorded sessions or Historical options, then Save review. Inspect that file and attach it to a ChatGPT conversation for an independent review. The desk does not contact ChatGPT. An uploaded file is a snapshot. It gives the chat no access to your broker or future sessions.</p>
   <h2>Paper and real orders</h2>
   <p>This web desk has no order route. The default terminal runner also simulates trades. A separate supervised terminal mode can send a real, single-lot NIFTY order after explicit confirmation. See docs/LIVE.md in the project. Ending a paper session cannot cancel or close a broker order.</p>
   <h2>Privacy and limits</h2>
