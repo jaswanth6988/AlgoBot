@@ -1,0 +1,17 @@
+{
+  "mode": "SYNTHETIC LOCALHOST",
+  "engine": "C++17",
+  "seconds": 30,
+  "target_hz": 250,
+  "elapsed_with_close": 30.013271093,
+  "frames": 7500,
+  "bytes_recorded": 1236304,
+  "replay_matched": true,
+  "send_schedule_to_recv_p50_us": 6989.879,
+  "send_schedule_to_recv_p99_us": 349263.24,
+  "send_schedule_to_recv_max_us": 499389.322,
+  "recent_decode_decide_enqueue_p99_us": 17570.73,
+  "late_quotes": 1380,
+  "completed_paper": 5,
+  "unresolved": true
+}

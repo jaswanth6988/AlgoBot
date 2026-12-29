@@ -17,3 +17,12 @@ build/
 dist/
 *.spec
 *.sqlite3*
+
+*.so
+*.dll
+*.dylib
+*.obj
+*.lib
+*.exp
+*.ndjson
+*.part

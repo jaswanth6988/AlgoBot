@@ -157,7 +157,7 @@ class Desktop(unittest.TestCase):
                 yield from children(w)
         with tempfile.TemporaryDirectory() as temp:
             desk=Desk(root,temp)
-            for view in ['Journal','Studies','Model','Monitor','Summary']:
+            for view in ['Journal','Studies','Model','Monitor','Depth','Summary']:
                 desk.switch(view)
                 root.update()
             tree=next(w for w in children(root) if isinstance(w,ttk.Treeview))

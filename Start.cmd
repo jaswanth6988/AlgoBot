@@ -15,12 +15,14 @@ if errorlevel 1 goto fail
 set "PY=.venv\Scripts\python.exe"
 "%PY%" -c "import sys,tkinter;sys.exit(sys.version_info<(3,10))"
 if errorlevel 1 goto fail
-"%PY%" -c "import numpy" >nul 2>&1
+"%PY%" -c "import numpy,websockets; assert websockets.__version__.split('.')[0]=='16'" >nul 2>&1
 if not errorlevel 1 goto run
 "%PY%" -m pip install -r requirements.txt
 if errorlevel 1 goto fail
 :run
-"%PY%" -m desk
+set "PAGE="
+if /I "%~1"=="--depth" set "PAGE=--depth"
+"%PY%" -m desk %PAGE%
 if errorlevel 1 goto fail
 exit /b 0
 :fail

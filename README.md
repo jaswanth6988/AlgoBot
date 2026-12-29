@@ -1,15 +1,18 @@
-# AlgoBot Desktop
+# AlgoBot Desktop · v3
 
-A local, native Python application for researching Indian index signals and running a forward paper journal. It never routes broker orders. No GPT API, Docker or web server is required.
+A local, native Python application for researching Indian equity and contract order books, comparing index signals and running a forward paper journal. It never routes broker orders. No GPT API, Docker or web server is required.
 
-![AlgoBot desktop running the NIFTY 50 holdout](docs/desktop.png)
+![Order book during a generated local feed test](docs/depth.png)
+
+**Order book** opens a native market depth display with automatic paper entries, exits, loss limits and deterministic replay. The screenshot is a local connection test with generated data. The optional C++17 estimator has a built-in Python fallback. [Read the measured results, failure cases and research protocol](docs/ORDERBOOK.md) before interpreting any signal. The tested spread-crossing strategy lost money on every historical sample day.
 
 ## Start on Windows
 
 1. Install 64-bit Python 3.11 or 3.12 from [python.org](https://www.python.org/downloads/windows/) with the Python launcher and Tcl/Tk.
 2. [Download the ZIP](https://github.com/jaswanth6988/AlgoBot/archive/refs/heads/main.zip) and extract the entire folder.
-3. Double-click **Start.cmd**. The launcher creates a virtual environment, installs NumPy and opens the desktop. Internet access is needed for the first installation.
-4. Select a market. Click a method in **Performance** to compare its net return or drawdown with **All nights**. Move the pointer over the chart for daily values. Switch between the earlier selection period and the later holdout.
+3. Double-click **OrderBook.cmd** for the order book or **Start.cmd** for index studies. The launcher creates a virtual environment, installs NumPy and websockets and opens the desktop. Internet access is needed for the first installation.
+4. Choose **Test feed** for a 30-second generated WebSocket test or **Speed test** for a CPU benchmark. Neither needs a token. **Replay** uses previously captured local depth. **Connect** is for INDstocks market data only. Keep the token on your computer.
+5. For index studies, select a market. Click a method in **Performance** to compare its net return or drawdown with **All nights**. Move the pointer over the chart for daily values. Switch between the earlier selection period and the later holdout.
 
 To build a local Windows executable, run **BuildWindows.cmd** after setup. Keep the full dist/AlgoBot folder together. The packaging recipe has not been tested on Windows. No prebuilt executable is distributed.
 
@@ -18,10 +21,12 @@ On Linux or macOS with Tk available, run from the extracted folder:
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python -m desk
+.venv/bin/python -m desk --depth
 ```
 
-## Work with data
+## Index studies
+
+![AlgoBot desktop running the NIFTY 50 holdout](docs/desktop.png)
 
 - **Performance** starts offline with the bundled research summaries. The price histories come from third-party archives. Signals, costs and returns are simulated. No generated demo prices are used in these summaries.
 - **Run a study** downloads the pinned one-minute GitHub archives, verifies their Git blob IDs and rebuilds five-minute candles. Previously checked files are cached locally and verified again. A changed snapshot fails closed. Rebuild to see prices and individual trade records. A new study can take a few minutes.

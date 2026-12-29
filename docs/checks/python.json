@@ -1,0 +1,34 @@
+{
+  "mode": "SYNTHETIC BENCHMARK",
+  "engine": "Python",
+  "code": "TEST ONLY",
+  "state": "COMPLETE",
+  "quotes": 100000,
+  "benchmark": {
+    "validated_book": {
+      "frames": 100000,
+      "rate": 65662,
+      "p50": 6.252,
+      "p95": 12.354,
+      "p99": 114.834,
+      "p999": 1411.067,
+      "max_us": 63865.565
+    },
+    "json_to_decision": {
+      "frames": 100000,
+      "rate": 18960,
+      "p50": 21.4,
+      "p95": 76.293,
+      "p99": 789.445,
+      "p999": 3108.891,
+      "max_us": 40359.964
+    }
+  },
+  "frames": 100000,
+  "rate": 18960,
+  "p50": 21.4,
+  "p95": 76.293,
+  "p99": 789.445,
+  "p999": 3108.891,
+  "max_us": 40359.964
+}

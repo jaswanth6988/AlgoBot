@@ -1,5 +1,6 @@
 """Native Tk workspace. Network and training tasks never touch the UI thread."""
 import os
+import sys
 import queue
 import threading
 import tkinter as tk
@@ -26,7 +27,7 @@ BLUE='#9db8ff'
 FONT='Segoe UI' if os.name=='nt' else 'DejaVu Sans'
 MONO='Consolas' if os.name=='nt' else 'DejaVu Sans Mono'
 TITLES={'Summary':'Performance','Journal':'Session journal','Model':'Forecast audit',
-        'Studies':'Run a study','Monitor':'Paper monitor'}
+        'Studies':'Run a study','Monitor':'Paper monitor','Depth':'Order book'}
 DISPLAY={'NIFTY50':'NIFTY 50','BANKNIFTY':'BANK NIFTY','SENSEX':'SENSEX','CSV':'Custom CSV'}
 
 
@@ -189,6 +190,8 @@ class Desk:
         self.q=queue.Queue()
         self.busy=False
         self.monitor=None
+        from ticks.panel import Panel
+        self.depth=Panel(self)
         self.ticket=0
         self.tick_id=None
         self.status=tk.StringVar(value='Offline benchmark loaded')
@@ -212,12 +215,30 @@ class Desk:
         self.right.pack(side='left',fill='both',expand=True)
         self.render()
         self.poll()
+        self.root.protocol('WM_DELETE_WINDOW',self.close)
+
+    def close(self):
+        if self.depth.running:
+            self.depth.cancel()
+            self.root.after(150,self.close)
+            return
+        if self.monitor:
+            self.monitor.cancel.set()
+        self.root.destroy()
 
     def switch(self,page):
+        if self.depth.running and page!='Depth':
+            self.status.set('Stop the order book session before leaving.')
+            return
         self.page=page
         self.render()
 
     def choose(self,sym,period):
+        if self.depth.running:
+            self.status.set('Stop the order book session before changing markets.')
+            return
+        if self.page=='Depth':
+            self.page='Summary'
         if self.monitor and self.watched!=sym:
             if not messagebox.askyesno('Switch market','Disconnect the running monitor and change market? Existing paper positions will be saved.'):
                 return
@@ -249,13 +270,13 @@ class Desk:
             b.configure(anchor='w',bg='#163535' if name==self.page else SIDE,
                         fg=TEAL if name==self.page else SOFT,pady=11)
             b.pack(fill='x',padx=9,pady=1)
-        label(left,'MARKET',11,SOFT,True).pack(anchor='w',padx=22,pady=(30,8))
+        label(left,'INDEX STUDIES',11,SOFT,True).pack(anchor='w',padx=22,pady=(30,8))
         for sym in SYMBOLS:
             b=button(left,('●   ' if self.symbol==sym else '○   ')+DISPLAY[sym],
                      lambda s=sym:self.choose(s,self.period))
             b.configure(anchor='w',bg=SIDE,fg=TEXT if self.symbol==sym else SOFT)
             b.pack(fill='x',padx=9,pady=1)
-        label(left,'v2.0    /    Local storage',11,SOFT).pack(side='bottom',anchor='w',padx=22,pady=(3,21))
+        label(left,'v3.0    /    Paper research',11,SOFT).pack(side='bottom',anchor='w',padx=22,pady=(3,21))
         label(left,'●   PAPER ONLY',12,TEAL,True).pack(side='bottom',anchor='w',padx=22)
         footer=box(self.right,SIDE)
         footer.pack(side='bottom',fill='x')
@@ -269,7 +290,10 @@ class Desk:
         title.pack(side='left')
         r=self.run
         label(title,TITLES[self.page],25,TEXT,True).pack(anchor='w')
-        if self.page in ('Summary','Journal','Model'):
+        if self.page=='Depth':
+            label(title,'Level 2    /    INDstocks    /    local paper research',12,SOFT).pack(anchor='w',pady=(4,0))
+            button(head,'Save results',self.depth.export).pack(side='right')
+        elif self.page in ('Summary','Journal','Model'):
             dates=r['days']
             label(title,f"{DISPLAY[r['symbol']]}    /    {dates[0]}  –  {dates[-1]}    /    {len(dates)} sessions",12,SOFT).pack(anchor='w',pady=(4,0))
             button(head,'Export CSV',self.save_csv).pack(side='right',padx=(9,0))
@@ -280,7 +304,7 @@ class Desk:
         else:
             label(title,DISPLAY[self.symbol]+'    /    Indian Standard Time',12,SOFT).pack(anchor='w',pady=(4,0))
         {'Summary':self.summary,'Journal':self.journal,'Studies':self.studies,
-         'Model':self.model,'Monitor':self.monitor_view}[self.page](main)
+         'Model':self.model,'Monitor':self.monitor_view,'Depth':self.depth.render}[self.page](main)
 
     def combo(self,parent,values,default,action,width):
         c=ttk.Combobox(parent,values=list(values),width=width,state='readonly',font=f(13))
@@ -623,5 +647,7 @@ class Desk:
 
 def main():
     root=tk.Tk()
-    Desk(root)
+    app=Desk(root)
+    if "--depth" in sys.argv:
+        app.switch("Depth")
     root.mainloop()
