@@ -4,12 +4,14 @@ This is an experiment in NIFTY index options. The application can poll a real da
 
 ## Run one session
 
-Choose **one** of the following. A desktop session and a hosted session keep separate journals. You do not need an OpenAI account for inference, a local language model, money in the simulated account or an API key for AI.
+Use **one** monitor per day. The browser desk on your own computer and the terminal runner share a journal. A hosted session has a separate journal. You do not need an OpenAI account for inference, a local language model, money in the simulated account or an API key for AI.
 
 1. On a trading day after 07:00 IST generate a fresh INDstocks access token from the [INDmoney dashboard](https://www.indmoney.com/algo-trading). Check that market data is enabled. [INDstocks documents the daily expiry](https://api-docs.indstocks.com/faq). Keep the token out of chat, issues, shell arguments, CI and Git. Treat it as sensitive even though this application only reads market data.
-2. Connect before 09:15 IST. In an existing owner-private deployment, use **Paper desk** and **Connect INDstocks**. The open tab passes the token over HTTPS to the private worker on each poll. The worker uses it only for broker market data. The application does not write it to its journal, logs, URL or browser storage. Keep the tab visible, connected and the computer awake through 15:15. If you reload, enter the token again. **End session** is final for that day. The Journal tab can export the last 30 recorded sessions.
-3. For a local session instead, install Python 3.11+ and [Node.js 24](https://nodejs.org/) and double-click **PaperSession.cmd** on Windows. On macOS or Linux run `python3 paper/run.py`. This option does not need a browser. A masked prompt pipes the token to Node. This process connects directly to the broker. Keep the terminal and computer awake. Restart the same command in the same folder to resume. Records are in `out/fno/paper/sessions.sqlite` and daily JSON snapshots. Do not run both modes to manage one position. Snapshot files may lag an interruption. Check the SQLite record before drawing conclusions.
+2. Connect before 09:15 IST. Start **PaperDesk.cmd** on Windows or run `node paper/local.mjs` with Node.js 24 from the repository root on macOS or Linux. Open the printed address in a browser on the same computer. Alternatively, open an existing owner-private deployment. On **Paper desk**, press **Connect INDstocks**. The local tab sends the token over loopback to the Node process. The hosted tab sends it over HTTPS to the private worker. Both request market data from the broker over HTTPS. The worker uses it only for broker market data. The application does not write it to its journal, logs, URL or browser storage. Keep the tab visible, connected and the computer awake through 15:15. If you reload, enter the token again. **End session** is final for that day. The Journal tab can export the last 30 recorded sessions.
+3. For a terminal session instead, install Python 3.11+ and [Node.js 24](https://nodejs.org/) and double-click **PaperSession.cmd** on Windows. On macOS or Linux run `python3 paper/run.py`. This option does not need a browser. A masked prompt pipes the token to Node. This process connects directly to the broker. Keep the terminal and computer awake. Restart the same command in the same folder to resume. Records are in `out/fno/paper/sessions.sqlite` and daily JSON snapshots. Do not run both modes to manage one position. Snapshot files may lag an interruption. Check the SQLite record before drawing conclusions.
 4. A pre-open expiry response checks authorization. It cannot guarantee intraday access, a trade or accurate quotes. The market data adapter uses only GET requests for [expiries and instruments](https://api-docs.indstocks.com/contracts/), [option chains](https://api-docs.indstocks.com/utility/) and [completed candles](https://api-docs.indstocks.com/historicalData/). Errors never create a simulated fill. A terminal error, device sleep or invalid token requires attention. A stopped local process does no further work.
+
+The local server listens only on `127.0.0.1` on a randomly assigned port. Use a trusted, single-user computer. Other processes on that computer can access the journal. Never publish, proxy or forward the local port. Stop monitoring before closing the terminal. For an offline copy containing only the bundled research, run `node paper/local.mjs --offline` and open `out/AlgoBot.html`.
 
 The hosted worker requires a private identity provider that sets a trusted `oai-authenticated-user-id` header, a D1 database bound as `DB` and the migration in `paper/schema.sql`. Build it with `python paper/bundle.py out/worker/index.js`. Use an owner-only site. The database has one journal per date and is **not multi-user**. Never put this server behind a public listener that accepts a caller-supplied identity header.
 
@@ -76,7 +78,40 @@ python -m fno.friction
 python -m fno.prepare out/fno/data out/fno/prepared.json
 node paper/parity.mjs out/fno/prepared.json
 python -m unittest discover -s tests -v
-node --test tests/paper.test.mjs
+python -m fno.patterns
+node --test tests/*.test.mjs
+node paper/pattern-check.mjs
 ```
 
 The versioned outputs are [original study](../fno/report.json), [later dates](../fno/latest.json) and [robustness checks](../fno/robustness.json). The checks compare JavaScript with Python decisions and settlement. Broker-shaped fixtures test the software without creating any historical results. A recorded paper session is separate evidence. A profitable day would not justify a switch to real capital.
+
+## Morning pattern review
+
+**The pattern filter lost money in replay and remains disabled for decisions.** The paper engine still selects the highest positive estimated net, checks premiums and liquidity at entry, and can skip the session. It records the pattern alongside the model choice. Futures remain research only.
+
+### How to inspect a decision
+
+Open **Patterns** or choose a date in the historical options journal. The solid line shows NIFTY’s move from 09:20. The dashed line shows the closest earlier morning. One basis point is 0.01%. The table below compares each basket’s estimated net and win score at decision time with a separate simulation of its outcome. The highlighted row is the model candidate. A later cap or liquidity check can prevent entry. The historical alternatives do not represent simultaneous positions.
+
+The scanner checks nine spot samples at five-minute intervals through 10:00 IST. It labels upside and downside breakouts, failed breaks in either direction, V and inverted V moves, rising and falling trends, and tight ranges. Several labels can match. **Mixed** means no rule matched a complete path. A missing or conflicting sample prevents a pattern result. The rule thresholds are visible under **How each pattern is defined** in the app and in [patterns.mjs](../paper/patterns.mjs).
+
+The archive uses the median underlying value at each labelled time, subject to the existing one-point consistency check. The forward desk uses exact one-minute closes immediately before each reference time, plus the 10:00 chain spot. If the first check falls in the 10:01 minute, the pattern uses the completed 09:59 close for the final sample. These sources may sample at different instants. Missing optional points disable only the pattern comparison. Missing mandatory model references still prevent scoring.
+
+### Similarity test
+
+[Pattern preparation](../fno/patterns.py) retained 198 complete, model-eligible Monday and Wednesday mornings from January 2023 through June 2025. Each reference contains changes in basis points and the net at double slippage for each closed, capped basket. For a new path, rank earlier mornings by root mean square difference across the eight moves from the 09:20 baseline. Select the closest 20 before inspecting outcomes. Require at least 15 usable outcomes for the candidate basket. Positive mean net at double slippage counts as support. There is no maximum distance cutoff. Even the closest match can be dissimilar.
+
+The exploratory comparison used the same 126 test dates through 30 September 2026. The historical data had already been inspected. The pattern rules and choice of 20 matches need independent forward validation. No selection or tuning on a later period was performed here.
+
+| Paper simulation | Dates passing filter | Closed | Wins | Net | Double slippage | Entry 5 min late |
+|---|---:|---:|---:|---:|---:|---:|
+| Original capped rule | 126 | 96 | 43 | ₹2,460.78 | −₹4,164.29 | −₹21,092.43 |
+| Also require pattern support | 41 | 39 | 17 | −₹7,618.02 | −₹10,281.06 | −₹18,106.40 |
+
+The late scenario reruns the premium cap and triggers starting with the 10:15 entry. The closed and win counts in the table describe normal timing only. Two dates with positive pattern support exceeded the cap at 10:10. Costs, time delays, missing market depth and the small sample remain material risks. Choosing the best-looking pattern after viewing these results would introduce selection bias.
+
+### Verification and limits
+
+The rebuild covered 1,407 archive dates and 46,113,755 option rows, plus 1,421 futures sessions. These rows include many strikes and times for each date. The original comparison contained 14 options and 11 futures rules. The regenerated journals, summaries, timing and friction studies matched the versioned results. Fitted coefficients varied by less than 0.000000000002 on the verification machine. The pattern archive is separate from those frozen files. Rebuild it with `python -m fno.patterns --download` and compare `out/fno/patterns.json` with [the bundled archive](../fno/patterns.json).
+
+The seeded `node paper/pattern-check.mjs` test checks a million synthetic paths for directional symmetry and rejection of missing values. It measures software behavior only. Those paths contribute no training samples or returns. The broker adapter was exercised with fixtures. No live execution or profitability has been demonstrated.

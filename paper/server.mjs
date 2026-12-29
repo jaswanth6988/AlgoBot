@@ -1,4 +1,5 @@
 import {fresh,note,clock,closeDay,ensure} from './core.mjs';
+import {replayPatterns} from './patterns.mjs';
 import {market,step} from './feed.mjs';
 
 const heads={'Cache-Control':'no-store, max-age=0','X-Content-Type-Options':'nosniff',
@@ -32,7 +33,11 @@ function describeState(s,now){
   return copy;
 }
 function makeServer(bundle,resources,request=fetch,time=Date.now){
-  const signalModel={...bundle.options.model,comparison:bundle.extended?.earlier_model};
+  const archive=bundle.patterns;
+  // Keep later simulation results out of the object supplied to the forward engine.
+  const patterns=archive&&{cutoff:archive.cutoff,training:archive.training};
+  const signalModel={...bundle.options.model,comparison:bundle.extended?.earlier_model,patterns};
+  let research;
   return {async fetch(req,env){
     try{
       const u=new URL(req.url),path=u.pathname;
@@ -41,7 +46,10 @@ function makeServer(bundle,resources,request=fetch,time=Date.now){
         if(path==='/')return result(resources.page,200,'text/html');
         if(path==='/desk.css')return result(resources.css,200,'text/css');
         if(path==='/desk.js')return result(resources.client,200,'text/javascript');
-        if(path==='/research')return result(bundle);
+        if(path==='/research'){
+          research??=bundle.patterns?{...bundle,patterns:replayPatterns(bundle.patterns)}:bundle;
+          return result(research);
+        }
         if(path==='/sessions'){
           const n=clock(time());
           const history=await env.DB.prepare('SELECT record FROM sessions ORDER BY day DESC LIMIT 30').all();

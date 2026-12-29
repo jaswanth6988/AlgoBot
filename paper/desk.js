@@ -23,125 +23,409 @@ const ledger=m=>m.capped?[...m.capped.journal,...report.latest.extra]:m.ml_journ
 const topline=m=>m.capped?report.latest.stats:m.holdout[m.ml_pick];
 const active=s=>s&&!['CLOSED','SKIPPED','STOPPED','UNRESOLVED'].includes(s.status);
 
+const icons={
+  grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  scan:'M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M5 14l4-5 5 6 5-6',
+  chart:'M4 19V12m6 7V5m6 14V9m5 10H2',
+  book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+  settings:'M3 6h8m4 0h6M3 12h3m4 0h11M3 18h11m4 0h3M15 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0M10 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0M18 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+  clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2',
+  sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
+  moon:'M21 14A10 10 0 0 1 10 3a9.5 9.5 0 1 0 11 11Z',
+  flask:'M9 3h6m-5 0v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3M8 14h8',
+  plug:'M14 3v5m4-5v5M10 8h12M11 8v4a5 5 0 0 0 10 0V8m-5 9v1q0 3-3 3H8q-4 0-4-4v-3',
+  pulse:'M2 12h5l3-9 4 18 3-9h5',
+  shield:'M12 2C9 4 6 5 4 5v7q0 6 8 10 8-4 8-10V5q-3 0-8-3M8 12l3 3 5-6',
+  history:'M3 4v6h6M3 10a9 9 0 1 1 2 8M12 7v5l3 2',
+  info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v6m0-10v.3',
+  arrow:'M4 12h16m-6-6 6 6-6 6',
+  download:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',
+  up:'M3 17l6-6 4 4 8-9m-7 0h7v7',
+  down:'M3 7l6 6 4-4 8 9m-7 0h7v-7',
+  target:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0m-5 0a5 5 0 1 1-10 0 5 5 0 1 1 10 0m-5 0v.1',
+  layers:'M2 8l10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5',
+  rise:'M5 19 18 6H6m12 0v12',fall:'M5 5l13 13H6m12 0V6'
+};
+const icon=name=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[name]}"/></svg>`;
+document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
+const snapshot=$('snapshot');
+let months=0,drawdown=false,cursor=null,frame,historyLoaded=false,useHistory=false;
+const fmtDay=new Intl.DateTimeFormat('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
 function displayClock(){
   $('clock').textContent=india().toISOString().slice(11,19);
-  $('today').textContent=date(day())+'   ·   '+(trial()?'Monday / Wednesday trial':'Observation day')+'   ·   '+(token?'Polling enabled':'Feed disconnected');
+  $('today').textContent=fmtDay.format(india());
 }
 function message(s=''){
   $('notice').hidden=!s;$('notice').textContent=s;
 }
 async function api(path,body){
-  const res=await fetch('/'+path,body?{method:'POST',headers:{'content-type':'application/json','x-paper-desk':'1'},body:JSON.stringify(body),signal:AbortSignal.timeout(25000)}:{cache:'no-store'});
+  if(snapshot)throw Error('Offline research only.');
+  const res=await fetch('/'+path,{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(25000),
+    ...body&&{method:'POST',headers:{'content-type':'application/json','x-paper-desk':'1'},body:JSON.stringify(body)}});
   let data;
   try{data=await res.json()}catch{throw Error('Site session expired. Sign in again.')}
   if(!res.ok)throw Error(data.error||'Could not read session.');
   return data;
 }
 function selectTab(name){
+  if(!report&&name!=='guide')return;
   tab=name;
   document.querySelectorAll('.tab').forEach(e=>e.hidden=e.id!==tab);
-  document.querySelectorAll('nav button').forEach(e=>e.classList.toggle('active',e.dataset.tab===tab));
+  document.querySelectorAll('nav button').forEach(e=>{
+    const yes=e.dataset.tab===tab;
+    e.classList.toggle('active',yes);
+    if(yes)e.setAttribute('aria-current','page');else e.removeAttribute('aria-current');
+  });
   if(tab==='journal')showJournal();
   if(tab==='research')research();
+  if(tab==='patterns')showPatterns();
   if(tab==='desk')render();
   window.scrollTo(0,0);
 }
+function activate(selector,key,value){
+  document.querySelectorAll(selector).forEach(e=>{
+    const on=e.dataset[key]===String(value);
+    e.classList.toggle('active',on);
+    e.setAttribute('aria-pressed',on);
+  });
+}
 function showKind(name){
   kind=name;
-  document.querySelectorAll('[data-kind]').forEach(e=>e.classList.toggle('active',e.dataset.kind===kind));
+  activate('[data-kind]','kind',kind);
   $('sample').options[2].disabled=kind==='futures';
   if(kind==='futures'&&$('sample').value==='other_weekdays')$('sample').value='holdout';
-  render();research();
+  if(tab==='research')research();else render();
+}
+function spark(values,id){
+  if(values.length<2)return '';
+  const lo=Math.min(...values),span=Math.max(...values)-lo||1;
+  const path=values.map((v,i)=>((i*100)/(values.length-1)).toFixed(1)+','+(40-37*(v-lo)/span).toFixed(1)).join(' ');
+  return `<svg viewBox="0 0 100 44" preserveAspectRatio="none" class="spark" aria-hidden="true">
+    <defs><linearGradient id="${id}" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".23"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>
+    <polygon fill="url(#${id})" points="0,44 ${path} 100,44"/>
+    <polyline fill="none" points="${path}" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
+}
+function metric(tone,symbol,title,value,desc,values=[]){
+  return `<div class="metric ${tone}"><div class="metric-label"><i data-icon>${icon(symbol)}</i>${title}</div>
+    <b>${value}</b><span class="metric-desc">${desc}</span>${spark(values,'spark-'+symbol)}</div>`;
+}
+function historyMetrics(rows,stats){
+  let sum=0,peak=0,closed=0,wins=0;
+  const pl=[],dd=[],counts=[],rates=[];
+  for(const r of rows){
+    if(r.status==='CLOSED'){closed++;if(r.net>0)wins++}
+    sum+=r.net||0;peak=Math.max(peak,sum);
+    pl.push(sum);dd.push(sum-peak);counts.push(closed);rates.push(closed?wins/closed:0);
+  }
+  const tail=v=>v.slice(-28);
+  return metric(stats.net<0?'rose':'mint',stats.net<0?'fall':'up','Net P&L',cash(stats.net,2),'Historical · after costs',tail(pl))+
+    metric('blue','target','Win rate',rate(stats.win_rate),`${wins} of ${closed} trades`,tail(rates))+
+    metric('violet','layers','Closed trades',closed,`${stats.missed} skipped sessions`,tail(counts))+
+    metric('rose','down','Max drawdown',money(stats.drawdown),'Peak to trough',dd.filter((_,i)=>i%3===0||i===dd.length-1));
 }
 function render(){
   if(!report)return;
-  const s=current,m=model(),stats=topline(m);
+  const s=current,h=s?.holding,closed=s?.closed,plan=s?.decision,q=s?.latest;
   const connected=!!token;
+  // Keep the research market separate from the real-time options monitor.
+  liveChart=!!q&&kind==='options'&&!useHistory;
+  $('sourceToggle').hidden=!q||kind!=='options';
+  $('sourceToggle').textContent=liveChart?'History':'Session';
   displayClock();
-  $('start').hidden=connected||!!(s&&!active(s));
-  $('stop').hidden=!connected;
-  $('start').textContent=s&&active(s)?'Reconnect INDstocks':'Connect INDstocks';
-  $('status').classList.toggle('on',connected&&!monitorError);
-  $('status').textContent=monitorError?'Feed issue':s?.status?.replaceAll('_',' ')||(connected?'Checking':'Offline');
-  const h=s?.holding,closed=s?.closed,plan=s?.decision,q=s?.latest;
+  $('market').textContent=kind==='options'?'Index options':'Futures research';
+  $('start').hidden=connected||stopping||!!(s&&!active(s));
+  $('start').disabled=!historyLoaded;
+  $('stop').hidden=!connected&&!stopping;
+  $('stop').disabled=stopping;
+  $('startText').textContent=snapshot?'Session setup':s&&active(s)?'Reconnect INDstocks':'Connect INDstocks';
+  const status=$('status');
+  status.classList.toggle('on',connected&&!monitorError);
+  status.classList.toggle('issue',!!monitorError||s?.status==='UNRESOLVED');
+  status.textContent=monitorError?'Feed issue':stopping?'Stopping':s&&!active(s)?s.status:
+    connected?s?.status||'Checking':s?'Paused':'Offline';
+  const weekday=india().getUTCDay();
+  const choice=!trial()?([0,6].includes(weekday)?'Weekend':'Observe only'):minute()>=602?'Window closed':'Pending 10:00';
   $('live').innerHTML=row('Expiry',s?.expiry?date(s.expiry):'Next weekly')+
-    row('Model choice',clean(plan?(plan.action||'No trade'):!trial()?'Observation only':minute()>=602?'Window closed':'Pending 10:00'))+
+    row('Model choice',clean(plan?(plan.action||'No trade'):choice))+
     (plan?.comparison?row('Comparison only',clean(plan.comparison.action||'No trade')):'')+
     row('Open risk',h?h.legs.length+' paper leg'+(h.legs.length===1?'':'s'):'None')+
-    row(closed?'Booked P&L':'Open P&L',cash((closed||h?.mark)?.net,2))+
-    (s?.at?row('Last observation',new Date(s.at+19800000).toISOString().slice(11,19)+' IST'):'');
+    row(closed?'Booked P&L':s?.status==='UNRESOLVED'?'Last mark':'Open P&L',cash((closed||h?.mark)?.net,2))+
+    (s?.at?row('Last check',new Date(s.at+19800000).toISOString().slice(11,19)+' IST'):'');
   const steps=[[555,'Market observation'],[600,'Model decision'],[610,'Paper entry check'],[905,'Time exit check']];
-  $('events').innerHTML=(s?.events?.length?s.events.slice(-5).reverse().map(e=>[e.minute,e.event,e.detail]):steps)
-    .map(([t,k,v])=>'<div class="event '+(v?'on':'')+'"><strong>'+time(t)+'</strong>'+clean(k)+(v?'<small>'+clean(v)+'</small>':'')+'</div>').join('');
-  $('keep').textContent=connected?'Keep this tab open and awake. Reconnect after a refresh.':s&&!active(s)?'Session finished. Open Journal for the full record.':'The feed needs an open tab. Keep this device awake. No real orders.';
-  liveChart=!!q;
-  $('chartTabs').hidden=liveChart;
-  $('caution').textContent=liveChart?'Quotes are observations. An estimated mark is not a booked exit.':
-    kind==='options'?'Two additional September sessions are included. Doubling slippage erases the gain. Paper testing only.':
-    'The futures model lost money after costs and is disabled for forward trading.';
+  const logged=s?.events?.length;
+  $('timeline').textContent=logged?'Recent events · IST':'Mon & Wed schedule · IST';
+  $('events').innerHTML=(logged?s.events.slice(-4).reverse().map(e=>[e.minute,e.event,e.detail]):steps)
+    .map(([t,k,v])=>`<div class="event ${logged?'on':''}"><strong>${time(t)}</strong>${clean(k)}${v?'<small>'+clean(v)+'</small>':''}</div>`).join('');
+  $('keep').textContent=connected?'Keep this tab visible and awake. Reconnect after a refresh.':
+    s&&!active(s)?'Session finished. See the journal for details.':snapshot?'Offline research. Use the local desk to monitor.':
+    'Connect before 09:15 IST. No real orders.';
+  const m=model(),stats=topline(m);
+  $('ranges').hidden=$('mode').hidden=$('stressLabel').hidden=liveChart;
+  cursor=null;$('hover').hidden=true;
   if(liveChart){
     $('chartTitle').textContent='Observed NIFTY 50';
-    $('equity').textContent=num(q.spot,2);
-    $('chartInfo').textContent='Last quote '+time(q.minute)+' IST  ·  ATM '+num(q.atm)+'  ·  '+num(q.delay)+' ms request time';
+    $('chartInfo').textContent=`Last quote ${time(q.minute)} IST  ·  ATM ${num(q.atm)}  ·  ${num(q.delay)} ms request`;
     series=s.samples.map(p=>[time(p.t),p.v]);
-    $('summary').innerHTML=fact('ATM call',money(q.ce,2))+fact('ATM put',money(q.pe,2))+fact('Call IV',num(q.iv[0],1)+'%')+fact('Put IV',num(q.iv[1],1)+'%');
+    const iv=n=>n==null?'IV unavailable':'IV '+num(n,1)+'%';
+    $('metrics').innerHTML=metric('mint','pulse','NIFTY 50',num(q.spot,2),'Observed spot',series.slice(-28).map(p=>p[1]))+
+      metric('blue','rise','ATM call',money(q.ce,2),iv(q.iv[0]))+metric('violet','fall','ATM put',money(q.pe,2),iv(q.iv[1]))+
+      metric('rose','layers',closed?'Booked P&L':'Paper mark',cash((closed||h?.mark)?.net,2),closed?'Closed basket':h?'Last estimate':'No position');
+    $('caution').textContent='Quotes are observations only';
   }else{
-    $('chartTitle').textContent='Historical paper P&L';
-    $('equity').innerHTML=cash(stats.net,2);
-    $('chartInfo').textContent=date(m.test_start)+' – '+date(m.capped?report.latest.end:m.test_end)+'  ·  ML after costs  ·  '+(kind==='options'?'Mon & Wed · ₹25k cap':'Daily');
-    let n=0;
-    series=ledger(m).map(r=>[r.day,n+=r.net||0]);
-    $('summary').innerHTML=fact('Closed trades',stats.closed)+fact('Win rate',rate(stats.win_rate))+fact('Max drawdown',money(stats.drawdown))+fact('2× slippage',cash(stats.stress));
+    const rows=ledger(m);
+    $('metrics').innerHTML=historyMetrics(rows,stats);
+    $('chartTitle').textContent=drawdown?'Drawdown':'Cumulative P&L';
+    $('mode').querySelector('span').textContent=drawdown?'Net P&L':'Drawdown';
+    $('mode').setAttribute('aria-pressed',drawdown);
+    $('mode').querySelector('i').innerHTML=icon(drawdown?'up':'down');
+    let net=0,stress=0,peak=0,stressPeak=0;
+    const end=rows.at(-1).day;
+    const since=new Date(end+'T00:00:00Z');
+    const dayOfMonth=since.getUTCDate();
+    since.setUTCMonth(since.getUTCMonth()-months,1);
+    const last=new Date(Date.UTC(since.getUTCFullYear(),since.getUTCMonth()+1,0));
+    since.setUTCDate(Math.min(dayOfMonth,last.getUTCDate()));
+    const cutoff=since.toISOString().slice(0,10);
+    series=rows.map(r=>{
+      net+=r.net||0;stress+=r.stress||0;
+      peak=Math.max(peak,net);stressPeak=Math.max(stressPeak,stress);
+      return [r.day,drawdown?net-peak:net,drawdown?stress-stressPeak:stress];
+    }).filter(([d])=>!months||d>=cutoff);
+    $('chartInfo').textContent=`Historical · ${date(series[0][0])} – ${date(end)}`;
+    $('caution').innerHTML=kind==='options'?'Net at 2× slippage &nbsp;'+cash(stats.stress,2):'Futures are research only';
   }
-  $('risk').innerHTML=row('Daily limit','1 basket · 65 units')+row('Profit trigger','₹1,500')+row('Loss trigger','−₹1,250')+
-    row('Purchased premium','Up to ₹25,000')+row('Exit deadline','15:05 IST')+row('Real orders','Disabled');
-  if(plan){
+  $('metrics').setAttribute('aria-label',liveChart?'Observed market data':'Historical results over the entire test');
+  $('lineName').textContent=liveChart?'Spot index':drawdown?'Drawdown':'Net P&L';
+  $('lineName').classList.toggle('loss',!liveChart&&(drawdown||stats.net<0));
+  $('risk').innerHTML=row('Daily limit','1 basket · 65 units')+row('Profit trigger',cash(1500))+row('Loss trigger',cash(-1250))+
+    row('Purchased premium','Up to ₹25,000')+row('Max entry spread','2.5%')+row('Time exit','15:05 IST')+row('Broker orders','Disabled');
+  if(plan&&liveChart){
     $('logTitle').textContent='Model estimates at '+time(plan.t);
-    $('log').innerHTML=table(['Basket','Win score','Estimated net'],Object.entries(plan.scores).map(([k,v])=>[clean(k),rate(v.p),cash(v.ev)]))+intro('Estimates may be wrong. A missing trade is never counted as a win.');
+    $('log').innerHTML=table(['Basket','Win score','Estimated net'],Object.entries(plan.scores).map(([k,v])=>[clean(k),rate(v.p),cash(v.ev)]))+
+      (plan.pattern?intro('Pattern check · '+scanDescription(plan.pattern)):intro('No complete pattern available.'))+
+      intro('Estimates may be wrong. A missing trade never counts as a win.');
   }else{
-    $('logTitle').textContent='Latest historical decisions';
-    $('log').innerHTML=trades(ledger(m).slice(-5).reverse(),true)+intro('Simulated on archived '+kind+' prices. These are historical examples only.');
+    $('logTitle').textContent='Recent decisions';
+    $('log').innerHTML=trades(ledger(m).slice(-5).reverse(),true)+intro('Historical paper trades on archived '+kind+' prices.');
   }
-  $('stop').disabled=stopping;
-  requestAnimationFrame(()=>draw());
+  scheduleDraw();
 }
-function draw(xHover){
-  const cv=$('chart'),w=cv.clientWidth,h=cv.clientHeight,ratio=window.devicePixelRatio||1;
-  if(!w||!series.length)return;
-  cv.width=w*ratio;cv.height=h*ratio;
-  const ctx=cv.getContext('2d');ctx.scale(ratio,ratio);
-  const vals=series.map(p=>p[1]),max=Math.max(...vals),min=Math.min(...vals);
-  const pad=Math.max(1,(max-min)*.1),hi=Math.ceil((max+pad)/100)*100,lo=Math.floor((min-pad)/100)*100;
-  const l=w<430?56:76,r=w-6,b=h-28,t=12;
-  const x=i=>l+(r-l)*i/Math.max(1,vals.length-1),y=v=>t+(b-t)*(hi-v)/(hi-lo);
-  ctx.font='12px ui-monospace,monospace';ctx.lineWidth=1;ctx.fillStyle='#9aabbf';ctx.textAlign='right';
-  for(let i=0;i<5;i++){
-    const v=hi-i*(hi-lo)/4;
-    ctx.fillText(num(v),l-9,y(v)+4);ctx.strokeStyle='#23303c';ctx.beginPath();ctx.moveTo(l,y(v));ctx.lineTo(r,y(v));ctx.stroke();
+
+
+function scheduleDraw(){
+  if(frame)return;
+  frame=requestAnimationFrame(()=>{
+    frame=null;
+    if(tab==='desk'&&series.length)drawChart();
+    if(tab==='patterns'&&report)drawPath();
+  });
+}
+// The chart window clips a full-history curve. Neither its baseline nor its high-water mark resets.
+function plot(cv,points,options){
+  const w=cv.clientWidth,h=cv.clientHeight,dpr=window.devicePixelRatio||1;
+  if(!w||!h)return;
+  const ctx=cv.getContext('2d');
+  const px=Math.round(w*dpr),py=Math.round(h*dpr);
+  if(cv.width!==px||cv.height!==py){cv.width=px;cv.height=py}
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+  if(!points.length)return;
+  const styles=getComputedStyle(document.documentElement);
+  const css=name=>styles.getPropertyValue('--'+name).trim();
+  const color=css(options.tone),other=css('violet');
+  const values=points.flatMap(p=>options.compare?p.slice(1,3):[p[1]]);
+  const min=Math.min(...values),max=Math.max(...values);
+  if(options.spot&&points.length===1){
+    ctx.textAlign='center';ctx.fillStyle=css('text');ctx.font='600 22px Arial, sans-serif';
+    ctx.fillText(num(points[0][1],2),w/2,h/2-12);
+    ctx.fillStyle=css('dim');ctx.font='13px Arial, sans-serif';
+    ctx.fillText('First observation at '+points[0][0]+' IST',w/2,h/2+15);
+    ctx.fillText('The chart starts at the next sampled minute.',w/2,h/2+36);
+    return 0;
   }
-  if(lo<0&&hi>0){ctx.strokeStyle='#607382';ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(l,y(0));ctx.lineTo(r,y(0));ctx.stroke();ctx.setLineDash([])}
-  const color=liveChart||vals.at(-1)>=0?'#59e0bc':'#ff9089';
-  const fill=ctx.createLinearGradient(0,t,0,b);fill.addColorStop(0,color+'52');fill.addColorStop(1,color+'03');
-  ctx.beginPath();vals.forEach((v,i)=>i?ctx.lineTo(x(i),y(v)):ctx.moveTo(x(i),y(v)));
-  ctx.lineWidth=2;ctx.strokeStyle=color;ctx.lineJoin='round';ctx.stroke();
-  ctx.lineTo(x(vals.length-1),b);ctx.lineTo(l,b);ctx.closePath();ctx.fillStyle=fill;ctx.fill();
-  const ticks=Math.min(vals.length,w<520?3:5);
+  const rough=(max-min||1)/5;
+  const order=10**Math.floor(Math.log10(rough));
+  const step=[1,1.5,2,2.5,3,4,5,6,8,10].find(v=>v*order>=rough)*order;
+  const lo=Math.floor(min/step)*step-(max===min?step:0),hi=Math.ceil(max/step)*step+(max===min?step:0);
+  const tick=v=>Math.abs(v)>=1000&&!options.spot?+(v/1000).toFixed(2)+'k':num(v,step<1?2:step%1?1:0);
+  const axis=v=>(options.money?'₹':'')+tick(v);
+  ctx.font='12px "Segoe UI", Arial, sans-serif';
+  const l=Math.ceil(Math.max(ctx.measureText(axis(lo)).width,ctx.measureText(axis(hi)).width))+12;
+  const r=w-10,t=12,b=h-30;
+  const x=i=>l+(r-l)*i/Math.max(1,points.length-1);
+  const y=v=>t+(b-t)*(hi-v)/(hi-lo);
+  ctx.textAlign='right';ctx.lineWidth=1;
+  for(let i=0;i<=Math.round((hi-lo)/step);i++){
+    const v=lo+i*step,at=Math.round(y(v))+.5;
+    ctx.fillStyle=css('dim');ctx.fillText(axis(v),l-10,at+4);
+    ctx.setLineDash(v===0?[4,4]:[]);
+    ctx.strokeStyle=css(v===0?'soft':'grid');
+    ctx.beginPath();ctx.moveTo(l,at);ctx.lineTo(r,at);ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  const ticks=Math.min(points.length,w<415?3:w<630?5:7);
   for(let j=0;j<ticks;j++){
-    const i=Math.round(j*(vals.length-1)/Math.max(1,ticks-1));
-    ctx.textAlign=j===0?'left':j===ticks-1?'right':'center';ctx.fillStyle='#9aabbf';
-    ctx.fillText(liveChart?series[i][0]:date(series[i][0]).replace(/^\d+ /,'').replace('20','’'),x(i),h-6);
+    const i=Math.round(j*(points.length-1)/Math.max(1,ticks-1));
+    ctx.textAlign=j===0?'left':j===ticks-1?'right':'center';
+    ctx.fillText(options.label(points[i][0]),x(i),h-5);
   }
-  const ix=xHover==null?vals.length-1:Math.max(0,Math.min(vals.length-1,Math.round((xHover-l)/(r-l)*(vals.length-1))));
-  ctx.fillStyle=color;ctx.beginPath();ctx.arc(x(ix),y(vals[ix]),4,0,2*Math.PI);ctx.fill();
-  $('hover').hidden=xHover==null;
-  if(xHover!=null)$('hover').textContent=(liveChart?series[ix][0]:date(series[ix][0]))+'   '+(liveChart?num(vals[ix],2):money(vals[ix],2));
+  function line(column,ink){
+    ctx.lineWidth=column===1?2.25:1.65;
+    ctx.strokeStyle=ink;ctx.lineJoin=ctx.lineCap='round';
+    ctx.setLineDash(column===1?[]:[5,4]);
+    ctx.beginPath();
+    points.forEach((p,i)=>ctx.lineTo(x(i),y(p[column])));
+    ctx.stroke();ctx.setLineDash([]);
+    if(column===1){
+      const fill=ctx.createLinearGradient(0,t,0,b);
+      fill.addColorStop(0,ink+'47');fill.addColorStop(1,ink+'02');
+      ctx.lineTo(x(points.length-1),b);ctx.lineTo(l,b);
+      ctx.closePath();ctx.fillStyle=fill;ctx.fill();
+    }
+  }
+  if(options.compare)line(2,other);
+  line(1,color);
+  const focus=options.cursor;
+  const i=focus==null?points.length-1:Math.max(0,Math.min(points.length-1,
+    typeof focus==='number'?focus:Math.round((focus.x-l)/(r-l)*(points.length-1))));
+  function dot(at,ink){
+    ctx.beginPath();ctx.arc(x(i),at,8,0,2*Math.PI);ctx.fillStyle=ink+'30';ctx.fill();
+    ctx.beginPath();ctx.arc(x(i),at,4,0,2*Math.PI);ctx.fillStyle=ink;ctx.fill();
+  }
+  if(focus!=null){
+    ctx.lineWidth=1;ctx.strokeStyle=css('soft');ctx.setLineDash([4,4]);
+    ctx.beginPath();ctx.moveTo(x(i),t);ctx.lineTo(x(i),b);ctx.stroke();
+    if(options.compare)dot(y(points[i][2]),other);
+  }
+  dot(y(points[i][1]),color);
+  return i;
 }
-function trades(rows,short=false){
-  return table(short?['Date','Choice','Exit / skip','Net']:['Date','Choice','ATM','Expiry','Win score','Exit / skip','Fees','Net'],rows.map(r=>{
-    const name=clean(r.action||'Skipped'),result=clean(r.reason||r.status);
-    return short?[date(r.day),name,result,cash(r.net)]:[date(r.day),name,num(r.strike),clean(r.expiry),rate(r.p),result,money(r.fees,2),cash(r.net,2)];
+function drawChart(){
+  const compare=!liveChart&&$('stress').checked;
+  const cv=$('chart');
+  const i=plot(cv,series,{
+    money:!liveChart,spot:liveChart,cursor,compare,
+    tone:$('lineName').classList.contains('loss')?'red':'green',
+    label:d=>liveChart?d:months&&months<=3?date(d).slice(0,-5):date(d).replace(/^\d+ /,'').replace('20','’')
+  });
+  if(i==null)return;
+  const tip=$('hover');
+  tip.hidden=cursor==null;
+  const [d,v,stress]=series[i];
+  const label=liveChart?d+' IST':date(d);
+  const value=liveChart?num(v,2):money(v,2);
+  const second=compare?' · 2× '+money(stress,2):'';
+  cv.setAttribute('aria-label',`${$('chartTitle').textContent}. ${label}, ${value}${second}. Use arrow keys to inspect points.`);
+  if(cursor!=null){
+    cursor=i;
+    tip.classList.toggle('flip',i<series.length/2);
+    tip.innerHTML=label+'<b>'+value+second+'</b>';
+  }
+}
+function actionTag(action){
+  const up=['Call','Long','Bull put'].includes(action);
+  const down=['Put','Short','Bear call'].includes(action);
+  const tone=up?'mint':down?'rose':action?'violet':'';
+  return `<span class="tag ${tone}">${action?'<i>'+icon(up?'rise':down?'fall':'layers')+'</i>':''}${clean(action||'Skipped')}</span>`;
+}
+function trades(rows,short=false,options=kind==='options'){
+  return table(short?['Date','Choice','Win score','Exit / skip','Net P&L']:['Date','Choice','ATM','Expiry','Win score','Exit / skip','Fees','Net P&L'],rows.map(r=>{
+    const name=actionTag(r.action),result=clean(r.reason||r.status);
+    const when=options&&report.patterns.days[r.day]?.scan?
+      `<button class="date-link" data-day="${clean(r.day)}" title="Compare option baskets">${date(r.day)}<i>${icon('rise')}</i></button>`:date(r.day);
+    const expiry=r.expiry?.replace(/^(\d{4})(\d\d)(\d\d)$/,'$1-$2-$3');
+    return short?[when,name,rate(r.p),result,cash(r.net,2)]:
+      [when,name,num(r.strike),expiry?date(expiry):'—',rate(r.p),result,money(r.fees,2),cash(r.net,2)];
   }));
 }
+
+function scanDescription(scan){
+  const note=scan.passes==null?(scan.action?'insufficient history':'no candidate'):
+    scan.passes?'positive historical mean':'non-positive historical mean';
+  return clean(scan.tags.join(' · '))+' · '+note;
+}
+function fillSelect(el,items){
+  const old=el.value;
+  el.replaceChildren(...items.map(([k,v])=>new Option(v,k)));
+  if(items.some(([k])=>k===old))el.value=old;
+}
+function patternDays(){
+  const filter=$('patternFilter').value;
+  const data=report.patterns.days;
+  const items=Object.keys(data).reverse().filter(d=>{
+    const scan=data[d].scan;
+    return scan&&(!filter||scan.tags.includes(filter));
+  }).map(d=>[d,date(d)]);
+  fillSelect($('scanDay'),items);
+  showScan();
+}
+function selectedScan(){
+  return report.patterns.days[$('scanDay').value]?.scan;
+}
+function drawPath(){
+  const scan=selectedScan();
+  const similar=scan?.nearest[0];
+  const points=scan?.moves.map((v,i)=>[time(560+i*5),v,similar?.moves[i]])||[];
+  plot($('path'),points,{tone:'green',compare:!!similar,label:x=>x});
+}
+function showScan(){
+  const scan=selectedScan(),nearest=scan?.nearest[0];
+  const r=ledger(report.options).find(r=>r.day===$('scanDay').value);
+  const candidates=Object.entries(report.patterns.days[r?.day]?.baskets||{}).sort((a,b)=>b[1].ev-a[1].ev);
+  $('baskets').innerHTML=candidates.length?
+    table(['Basket','Estimated net','Win score','Exit / skip','Simulated net'],candidates.map(([k,v])=>{
+      const a=[actionTag(k),cash(v.ev,2),rate(v.p),clean(v.result),cash(v.net,2)];
+      a.hot=k===scan.action;
+      return a;
+    }))+intro((scan.action?'The highlighted basket had the highest positive estimate.':'All estimates were non-positive, so the model skipped.')+
+        ' Estimates use only information available at decision time. The last two columns replay each choice separately with the premium cap and trading costs.'):
+    intro('The model could not score this date. '+clean(r?.reason||'Missing inputs')+'.');
+  $('scanTitle').textContent=scan?'Morning path · '+date(r.day):'No matches';
+  $('tags').innerHTML=scan?scan.tags.map(k=>`<span class="tag mint">${clean(k)}</span>`).join(''):'';
+  $('comparisonLabel').innerHTML=scan?'<span>Selected date</span>'+(nearest?'<span class="second">Closest · '+date(nearest.day)+'</span>':''):'';
+  $('path').setAttribute('aria-label',scan?'Morning moves in basis points, 09:20 to 10:00 IST. '+scan.moves.join(', '):'No data');
+  $('matches').innerHTML=scan?
+    row('Model candidate',actionTag(scan.action))+row('09:20–10:00 move',num(scan.moves.at(-1),2)+' bp')+
+    row('Usable matches',scan.action?scan.support+' of 20':'—')+
+    row('Mean at 2× slippage',cash(scan.mean,2))+
+    row('Pattern support',scan.passes==null?'Unavailable':scan.passes?'Yes':'No')+
+    row('Paper result',r.net==null?clean(r.reason||r.status):cash(r.net,2))+
+    intro('Each match uses the same basket on an earlier date. The average requires 15 usable matches. One basis point (bp) is 0.01%.'):
+    intro('No complete path matched this filter.');
+  scheduleDraw();
+}
+function showPatterns(){
+  const {days,rules,count,cutoff}=report.patterns;
+  const rows=ledger(report.options).map(r=>({...r,...days[r.day]}));
+  const withTag=k=>rows.filter(r=>r.scan?.tags.includes(k));
+  const totals=(name,list)=>{
+    const trades=list.filter(r=>r.status==='CLOSED');
+    const sum=k=>list.some(r=>r[k]!=null)?cash(list.reduce((s,r)=>s+(r[k]??0),0),2):'—';
+    return [clean(name),sum('net'),trades.length,list.length,rate(trades.length?trades.filter(r=>r.net>0).length/trades.length:null),
+      sum('stress'),sum('late')];
+  };
+  const cols=['Rule','Net','Closed','Dates','Win rate','2× slippage','5 min late'];
+  $('patternStudy').innerHTML=table(cols,[totals('Paper model',rows),totals('With pattern support',rows.filter(r=>r.scan?.passes))])+
+    intro(`This exploratory filter requires positive mean net at double slippage for the model’s candidate. It compares nine moves against the 20 closest of ${count} paths before ${date(cutoff)}. Dates include skipped sessions. Late entry uses a separate simulation at 10:15. The filter stays off in paper trading.`);
+  $('patternGroups').innerHTML=table(['Pattern',...cols.slice(1)],Object.keys(rules).map(k=>totals(k,withTag(k))))+
+    intro('Groups can overlap. Small samples and selection on known dates limit what these results tell us about the future.')+
+    '<details><summary>How each pattern is defined</summary>'+Object.entries(rules).map(([k,v])=>intro('<b>'+clean(k)+'</b> · '+clean(v))).join('')+'</details>';
+  fillSelect($('patternFilter'),[['','All patterns'],...Object.keys(rules).filter(k=>withTag(k).length).map(k=>[k,k])]);
+  patternDays();
+}
+function showCosts(){
+  const f=report.friction;
+  const scenarios=Object.entries(f.scenarios).sort((a,b)=>Number(a[0])-Number(b[0]));
+  const select=$('cost');
+  if(!select.options.length){
+    fillSelect(select,scenarios.map(([k])=>[k,money(k,2)]));select.value='0.5';
+  }
+  const s=f.scenarios[select.value];
+  $('costResult').innerHTML='<div class="facts">'+fact('Net after costs',cash(s.net,2))+fact('Winning baskets',s.wins)+
+    fact('Break-even per fill',money(f.break_even_per_fill,4))+'</div>'+
+    intro('Reprices the same '+f.round_trips+' option leg round trips. Exit times stay fixed. This test does not change the paper session.');
+}
+
 function comparison(data,pick){
   return table(['Method','Trades','Wins','Win rate','Net','2× slippage','Drawdown','Open'],Object.entries(data).map(([k,v])=>{
     const a=[clean(k),v.closed,v.wins,rate(v.win_rate),cash(v.net),cash(v.stress),money(v.drawdown),v.unresolved];a.hot=k===pick;return a;
@@ -149,6 +433,7 @@ function comparison(data,pick){
 }
 function research(){
   const m=model(),stats=topline(m),o=kind==='options',key=$('sample').value;
+  $('costPanel').hidden=!o;if(o)showCosts();
   $('range').textContent='Model check  ·  '+date(m.test_start)+' – '+date(o?report.latest.end:m.test_end);
   $('audit').innerHTML='<div class="facts">'+fact('Win rate',rate(stats.win_rate))+fact('Win interval',stats.interval.map(rate).join(' – '))+
     fact('Net',cash(stats.net))+fact('Worst trade',cash(stats.worst))+fact('Profit factor',num(stats.profit_factor,3))+'</div>'+
@@ -185,18 +470,35 @@ function research(){
     '<p>Assumptions include 65 units, ₹20 per leg per order, estimated statutory costs and adverse slippage of ₹0.50 on each option fill or one point on each futures fill. No return on margin is inferred. The estimates are not guaranteed.</p>'+
     '<p><a href="https://github.com/jaswanth6988/AlgoBot/blob/main/docs/FNO.md" target="_blank" rel="noreferrer">Read the methodology and data sources</a></p>';
 }
+
+function journalRows(k){
+  if(k==='current')return records;
+  const result=$('outcome').value,basket=$('basket').value;
+  return ledger(report[k]).filter(r=>(!basket||basket===r.action)&&
+    (result==='all'||result==='win'&&r.net>0||result==='loss'&&r.net<0||result==='skip'&&r.status==='SKIP'));
+}
 function showJournal(){
   const k=$('journalType').value;
-  $('export').disabled=k==='current'&&!records.length;
+  $('basket').hidden=$('outcome').hidden=k==='current';
   if(k!=='current'){
-    $('journalList').innerHTML='<h2>Historical '+k+' · ML profit</h2>'+intro('Simulated entries and exits. The latest date is first.')+trades(ledger(report[k]).slice().reverse());
+    const actions=[...new Set(ledger(report[k]).map(r=>r.action).filter(Boolean))];
+    fillSelect($('basket'),[['','All choices'],...actions.map(a=>[a,a])]);
+  }
+  const rows=journalRows(k);
+  $('journalCount').textContent=rows.length+' '+(k==='current'?'recorded sessions':'historical decisions');
+  $('export').disabled=!rows.length;
+  if(k!=='current'){
+    $('journalList').innerHTML='<h2>Historical '+k+' · ML profit</h2>'+intro('Simulated entries and exits. The latest date is first.')+
+      (rows.length?trades(rows.reverse(),false,k==='options'):intro('No results for this combination. Try a different choice or result.'));
     return;
   }
+
   $('journalList').innerHTML='<h2>Paper sessions</h2>'+(!records.length?intro('Your journal is empty. Connect during a trading session or select a historical journal above.'):records.map((s,i)=>{
     const events=s.events.map(e=>[time(e.minute),clean(e.event),clean(e.detail)]);
     const legs=s.closed?.entry||s.holding?.legs||[];
     return '<details '+(!i?'open':'')+'><summary>'+date(s.day)+'  ·  '+clean(s.status)+'  ·  '+cash(s.closed?.net,2)+'</summary>'+
       intro('Observations '+num(s.steps)+' · Expiry '+clean(s.expiry)+' · Model choice '+clean(s.decision?.action))+
+      (s.decision?.pattern?intro('Pattern check · '+scanDescription(s.decision.pattern)):'')+
       (s.decision?.comparison?intro('Longer training history · comparison only · '+clean(s.decision.comparison.action||'No trade')):'')+
       (legs.length?table(['Contract','Strike','Side','Entry','Exit'],legs.map((l,j)=>[clean(l.id),l.k,l.side.toUpperCase()+' '+(l.sign>0?'buy':'sell'),money(l.price,2),money(s.closed?.exit[j]?.price,2)])):'')+
       (s.closed?intro('Gross '+money(s.closed.gross,2)+' · Fees '+money(s.closed.fees,2)+' · Slippage '+money(s.closed.slippage,2)):'')+
@@ -205,7 +507,7 @@ function showJournal(){
 }
 function download(){
   const k=$('journalType').value;
-  const contents=k==='current'?records:ledger(report[k]);
+  const contents=journalRows(k);
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([JSON.stringify(contents,null,2)],{type:'application/json'}));
   a.download='algobot-'+k+'-'+day()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
@@ -215,15 +517,18 @@ function update(s){
   if(tab==='journal')showJournal();
 }
 async function loadSessions(){
+  if(snapshot)return;
   const data=await api('sessions');
+  if(token||stopping)return;
   offset=data.now.ms-Date.now();
-  records=data.records;current=records.find(s=>s.day===day())||null;
+  historyLoaded=true;records=data.records;current=records.find(s=>s.day===day())||null;
   if(tab==='journal')showJournal();
 }
 async function keepAwake(){
   if(!token||document.visibilityState!=='visible'||lock||!navigator.wakeLock)return;
   try{
     lock=await navigator.wakeLock.request('screen');
+    if(!token){lock.release();lock=null;return}
     lock.addEventListener('release',()=>{lock=null});
   }catch{}
 }
@@ -261,46 +566,112 @@ async function stop(){
   }catch(e){message('Polling stopped here. '+e.message)}
   finally{stopping=false;render()}
 }
+
 async function ready(){
   try{
-    report=await api('research');render();
-    await loadSessions();render();
+    report=snapshot?JSON.parse(snapshot.textContent):await api('research');
+    if(snapshot){
+      $('journalType').options[0].disabled=true;
+      $('journalType').value='options';
+      historyLoaded=true;
+    }
+    render();
+    if(!snapshot){
+      await loadSessions();
+      lastDay=day();lastMinute=minute();render();
+    }
   }catch(e){message('Could not load desk. '+e.message)}
 }
-$('chart').addEventListener('pointermove',e=>draw(e.clientX-$('chart').getBoundingClientRect().left));
-$('chart').addEventListener('pointerleave',()=>draw());
-window.addEventListener('resize',()=>draw());
-document.querySelectorAll('[data-tab]').forEach(e=>e.addEventListener('click',()=>{
-  if(!report)return;
-  if(e.innerText==='Full journal')$('journalType').value=current?.decision?'current':kind;
-  selectTab(e.dataset.tab);
-}));
-document.querySelectorAll('[data-kind]').forEach(e=>e.addEventListener('click',()=>{if(report)showKind(e.dataset.kind)}));
-$('openSetup').onclick=()=>selectTab('guide');
-$('journalType').onchange=showJournal;
+function theme(light){
+  document.documentElement.classList.toggle('light',light);
+  $('theme').innerHTML='<i>'+icon(light?'moon':'sun')+'</i>';
+  $('theme').setAttribute('aria-label',light?'Use dark theme':'Use light theme');
+  scheduleDraw();
+}
+try{theme(localStorage.getItem('desk-theme')==='light')}catch{theme(false)}
+$('theme').onclick=()=>{
+  const light=!document.documentElement.classList.contains('light');
+  theme(light);
+  try{localStorage.setItem('desk-theme',light?'light':'dark')}catch{}
+};
+$('chart').addEventListener('pointermove',e=>{
+  cursor={x:e.clientX-$('chart').getBoundingClientRect().left};scheduleDraw();
+});
+function clearHover(){cursor=null;scheduleDraw()}
+$('chart').addEventListener('pointerleave',clearHover);
+$('chart').addEventListener('blur',clearHover);
+$('chart').addEventListener('keydown',e=>{
+  if(e.key==='Escape')return clearHover();
+  if(!['ArrowRight','ArrowLeft','Home','End'].includes(e.key))return;
+  e.preventDefault();
+  const i=typeof cursor==='number'?cursor:series.length-1;
+  cursor=e.key==='Home'?0:e.key==='End'?series.length-1:i+(e.key==='ArrowLeft'?-1:1);
+  scheduleDraw();
+});
+const resize=new ResizeObserver(scheduleDraw);
+document.querySelectorAll('.plot').forEach(el=>resize.observe(el));
+document.querySelectorAll('[data-tab]').forEach(e=>e.onclick=()=>selectTab(e.dataset.tab));
+document.querySelectorAll('[data-kind]').forEach(e=>e.onclick=()=>{if(report)showKind(e.dataset.kind)});
+document.querySelectorAll('[data-range]').forEach(e=>e.onclick=()=>{
+  months=Number(e.dataset.range);activate('[data-range]','range',months);render();
+});
+$('sourceToggle').onclick=()=>{useHistory=!useHistory;render()};
+$('mode').onclick=()=>{drawdown=!drawdown;render()};
+$('stress').onchange=scheduleDraw;
+document.addEventListener('click',e=>{
+  const d=e.target.closest('button[data-day]')?.dataset.day;
+  if(!d)return;
+  $('patternFilter').value='';
+  selectTab('patterns');
+  $('scanDay').value=d;showScan();
+});
+$('patternFilter').onchange=patternDays;
+$('scanDay').onchange=showScan;
+$('cost').onchange=showCosts;
+$('fullJournal').onclick=()=>{
+  $('journalType').value=current?.decision&&liveChart?'current':kind;
+  $('outcome').value='all';$('basket').value='';
+  selectTab('journal');
+};
+$('journalType').onchange=()=>{$('outcome').value='all';$('basket').value='';showJournal()};
+$('basket').onchange=$('outcome').onchange=showJournal;
 $('export').onclick=download;
 $('sample').onchange=research;
 $('start').onclick=()=>{
+  if(snapshot)return selectTab('guide');
   if([0,6].includes(india().getUTCDay())||minute()<420||minute()>=915){
     message('Outside monitoring hours. Connect on a trading day after 07:00 IST, ideally before 09:15.');return;
   }
-  $('key').value='';$('modal').showModal();$('key').focus()
+  useHistory=false;
+  if(kind!=='options')showKind('options');
+  $('key').value='';$('modal').showModal();$('key').focus();
 };
 $('cancel').onclick=()=>$('modal').close();
 $('modal').addEventListener('close',()=>{$('key').value=''});
 $('stop').onclick=stop;
 $('connectForm').onsubmit=e=>{
   e.preventDefault();
+  if(snapshot||!historyLoaded||stopping||token)return;
   token=$('key').value.trim();$('key').value='';$('modal').close();
   if(!token)return;
+  monitorError='';
   message('Checking the INDstocks feed…');keepAwake();render();poll();
 };
 document.addEventListener('visibilitychange',()=>{
-  if(!document.hidden&&token){keepAwake();poll()}
-  else if(!document.hidden&&!token&&report)loadSessions().then(render).catch(e=>message(e.message));
+  if(document.hidden||snapshot||!report)return;
+  if(token){keepAwake();poll()}
+  else if(report)loadSessions().then(render).catch(e=>message(e.message));
 });
+let lastDay=day(),lastMinute=minute();
 setInterval(()=>{
   displayClock();
-  if(current&&current.day!==day()){disconnect();current=null;loadSessions().then(render).catch(e=>message(e.message))}
+  if(lastDay!==day()){
+    lastDay=day();useHistory=false;disconnect();current=null;monitorError='';message();
+    if(!snapshot&&report)loadSessions().then(render).catch(e=>message(e.message));
+  }
+  if(minute()!==lastMinute){
+    lastMinute=minute();
+    if(tab==='desk'&&!token)render();
+  }
 },1000);
 displayClock();ready();

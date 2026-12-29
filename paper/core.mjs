@@ -1,4 +1,5 @@
 // Pure NIFTY decision and paper fill logic. The broker adapter only supplies quotes.
+import {scanMorning} from './patterns.mjs';
 const SIZE=65, TARGET=1500, LOSS=-1250, END=905;
 const baskets={Call:[['ce',0,1]],Put:[['pe',0,1]],
   'Bull put':[['pe',-100,-1],['pe',-200,1]],
@@ -72,6 +73,7 @@ function fill(legs,chain,exit){
     const price=buy?q.top_ask_price:q.top_bid_price;
     const amount=buy?q.top_ask_quantity:q.top_bid_quantity;
     ensure(Number.isFinite(price)&&price>0&&Number.isFinite(amount)&&amount>=SIZE&&
+      Number.isFinite(q.top_bid_price)&&Number.isFinite(q.top_ask_price)&&
       q.top_bid_price>0&&q.top_ask_price>=q.top_bid_price,'Insufficient displayed liquidity');
     if(!exit){
       ensure((q.top_ask_price-q.top_bid_price)/q.top_ask_price<=.025,'Entry spread exceeds 2.5%');
@@ -101,12 +103,13 @@ function advance(prior,packet,now,model){
   if(['CLOSED','SKIPPED','STOPPED','UNRESOLVED'].includes(s.status))return s;
   if(t>=915){closeDay(s,t);return s}
   if(t<555||[0,6].includes(now.weekday))return s;
-  ensure(packet&&packet.spot>0&&packet.expiry&&(!s.expiry||s.expiry===packet.expiry),
+  ensure(packet&&Number.isFinite(packet.spot)&&packet.spot>0&&packet.expiry&&(!s.expiry||s.expiry===packet.expiry),
          'Invalid or changed option expiry');
   s.expiry=packet.expiry;s.at=now.ms;s.steps++;
   s.latest={minute:t,spot:packet.spot,atm:packet.atm,ce:packet.ce,pe:packet.pe,
     iv:packet.iv,oi:packet.oi,delay:packet.delay};
   if(s.samples.at(-1)?.t!==t)s.samples.push({t,v:packet.spot});
+  else s.samples.at(-1).v=packet.spot;
   if(![1,3].includes(now.weekday)){
     if(s.status!=='OBSERVATION ONLY')note(s,t,'No entry','Tuesday, Thursday and Friday are excluded');
     s.status='OBSERVATION ONLY';
@@ -125,6 +128,9 @@ function advance(prior,packet,now,model){
     const f=features(s.day,s.expiry,packet.reference.open,packet.reference.mid,packet);
     const scores=predict(model,f.x),action=choose(scores);
     s.decision={strike:f.strike,scores,action,t,move:f.x[5]};
+    if(model.patterns){
+      s.decision.pattern=scanMorning(s.day,packet.reference.moves,action,model.patterns);
+    }
     if(model.comparison){
       const extra=predict(model.comparison,f.x);
       s.decision.comparison={action:choose(extra),scores:extra};

@@ -7,12 +7,12 @@ ROOT=Path(__file__).resolve().parent
 
 def build():
     report=json.loads((ROOT.parent/'fno'/'report.json').read_text())
-    for key in ['latest','robustness','extended','friction']:
+    for key in ['latest','robustness','extended','friction','patterns']:
         report[key]=json.loads((ROOT.parent/'fno'/(key+'.json')).read_text())
     if report['options']['ml_pick']!='ML profit' or report['protocol']['size']!=65:
         raise ValueError('Model incompatible. Review the forward rule.')
     src=[]
-    for name in ['core','feed','server']:
+    for name in ['patterns','core','feed','server']:
         js=(ROOT/(name+'.mjs')).read_text(encoding='utf-8')
         src.append(re.sub(r'^(?:export |import ).*?;\s*$', '',js,flags=re.M))
     assets={'page':'index.html','css':'desk.css','client':'desk.js'}

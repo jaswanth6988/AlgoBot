@@ -1,10 +1,24 @@
 # AlgoBot · NIFTY F&O paper desk
 
-**v4** adds a private web application, a local Windows runner, trained NIFTY index options and futures models, a paper journal and reproducible historical tests. No real orders can be submitted. [Open the setup, results and data guide](docs/FNO.md).
+The **paper desk** shows historical results, the current simulated position and a decision journal. The pattern explorer compares the morning NIFTY path with earlier sessions. All orders are simulated. [Setup, results and data guide](docs/FNO.md)
 
-The capped options test closed 96 paper baskets with 43 wins. Estimated net was ₹2,461, falling to a loss of ₹4,164 with doubled slippage. Worst drawdown was ₹24,424. The futures model lost money. Use this build only to observe execution and measure out-of-sample performance.
+![AlgoBot paper desk with historical NIFTY options results](docs/paper-desk.png)
 
-**Local paper session on Windows** — [download the full ZIP](https://github.com/jaswanth6988/AlgoBot/archive/refs/heads/main.zip), extract it, install Python 3.11+ and Node.js 24, and run **PaperSession.cmd** on a trading day after 07:00 IST and before 09:15. Use a fresh INDstocks access token only in the masked local prompt. Keep the computer awake. The hosted application is owner-private and its journal is separate.
+## Start the paper desk
+
+Install [Node.js 24 LTS](https://nodejs.org/) or newer. No broker token is needed to explore the research.
+
+- **Windows** — Extract the repository and double-click **PaperDesk.cmd**. Keep the terminal open.
+- **macOS or Linux** — From the repository root run `node paper/local.mjs` and open the printed local address.
+- **Offline copy** — Run `node paper/local.mjs --offline` and open `out/AlgoBot.html`. It includes historical research only. There is no feed or personal journal in this file.
+
+On the desk, switch between options and futures, turn on **2× slippage**, or select **Drawdown**. Hover over the chart or use the arrow keys. Select a date in the options journal to compare the model’s six basket estimates with the later simulations. **Patterns** filters by price movement. **Research** compares strategies and lets you change simulated costs.
+
+For forward **options** monitoring, connect on a trading day after 07:00 IST and before 09:15. Use a fresh INDstocks token only in the private connection dialog. Keep the tab visible and the computer awake. The separate terminal launcher **PaperSession.cmd** requires Python 3.11+ and Node.js 24 and shares the local journal. Run only one monitor. A hosted deployment has a separate journal.
+
+## Read the risk first
+
+The capped options simulation closed 96 baskets with 43 wins. Net was ₹2,460.78 after estimated costs and −₹4,164.29 at double slippage. Maximum drawdown reached ₹24,424.35. The futures model lost money. A new test requiring support from similar mornings lost ₹7,618.02 over 39 closed baskets. Pattern matching is for comparison only. It does not change the forward rule. [Review the experiment](docs/FNO.md#morning-pattern-review) before interpreting a match.
 
 ## Desktop and order-book research · v3
 

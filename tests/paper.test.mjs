@@ -267,3 +267,41 @@ test('the longer-history comparison cannot change a primary trade or override a 
   assert.equal(skip.decision.comparison.action,'Call');
   assert(!skip.holding);
 });
+
+test('pattern observations use exact earlier closes and ignore a later chain move on a late check',async()=>{
+  const q=quotes();
+  const stamps=Array.from({length:9},(_,i)=>559+i*5);
+  const makeRows=times=>times.map((t,i)=>({ts:(ms(t)-12000)/1000,c:25000+25*i,v:10}));
+  const read=async()=>Object.fromEntries(['NIDX_40000001','NFO_50000','NFO_50001'].map(code=>[code,{candles:makeRows(stamps)}]));
+  q.reference=await recent(read,now(600),q,[],true);
+  assert.deepEqual(q.reference.moves,[0,10,20,30,40,50,60,70,4]);
+  const late=await recent(read,now(601),q,[],true);
+  assert.equal(late.moves[8],80);
+  const patterns=JSON.parse(fs.readFileSync(new URL('../fno/patterns.json',import.meta.url)));
+  const base=advance(fresh(day),q,now(600),model);
+  const check=advance(fresh(day),q,now(600),{...model,patterns});
+  assert(check.decision.pattern.tags.length);
+  assert.deepEqual(check.decision.legs,base.decision.legs);
+  stamps.splice(2,1);
+  q.reference=await recent(read,now(600),q,[],true);
+  assert.equal(q.reference.moves,null);
+  const sparse=advance(fresh(day),q,now(600),{...model,patterns});
+  assert.equal(sparse.decision.pattern,null);
+  assert.deepEqual(sparse.decision.legs,base.decision.legs);
+  stamps.push(559);
+  await assert.rejects(recent(read,now(600),q,[],true),/Missing exact/);
+});
+
+test('malformed top-of-book and candle data cannot authorize a fill',async()=>{
+  const plan=advance(fresh(day),quotes(),now(600),model);
+  for(const bad of [NaN,Infinity,'119.9']){
+    const q=quotes();q.strikes[25000].ce.top_bid_price=bad;
+    assert.throws(()=>advance(plan,q,now(610),model),/liquidity/);
+  }
+  for(const change of [{ts:(ms(609)-12000)/1000+.1},{v:'100'},{c:Infinity},{c:'120'}]){
+    const candles=[{ts:(ms(609)-12000)/1000,c:120,v:100,...change}];
+    await assert.rejects(recent(async()=>({NFO_50000:{candles}}),now(610),quotes(),plan.decision.legs,false),/fresh/);
+  }
+  const updated=advance(plan,quotes(),clock(ms(600)+20000),model);
+  assert.equal(updated.samples.length,1);
+});
