@@ -94,6 +94,7 @@ test('all ticks use read-only market routes and no credential persists',async()=
   const s=await tick();
   assert.equal(s.status,'CLOSED');
   assert(s.closed.net>0);
+  assert(s.closed.stress<s.closed.net);
   assert.equal(s.closed.reason,'Target');
   assert.deepEqual((await tick()).closed,s.closed);
   assert.equal(s.events.filter(e=>e.event==='Paper entry').length,1);
@@ -266,4 +267,75 @@ test('the longer-history comparison cannot change a primary trade or override a 
   assert.equal(skip.status,'SKIPPED');
   assert.equal(skip.decision.comparison.action,'Call');
   assert(!skip.holding);
+});
+
+test('pattern observations use exact earlier closes and ignore a later chain move on a late check',async()=>{
+  const q=quotes();
+  const stamps=Array.from({length:9},(_,i)=>559+i*5);
+  const makeRows=times=>times.map((t,i)=>({ts:(ms(t)-12000)/1000,c:25000+25*i,v:10}));
+  const read=async()=>Object.fromEntries(['NIDX_40000001','NFO_50000','NFO_50001'].map(code=>[code,{candles:makeRows(stamps)}]));
+  q.reference=await recent(read,now(600),q,[],true);
+  assert.deepEqual(q.reference.moves,[0,10,20,30,40,50,60,70,4]);
+  const late=await recent(read,now(601),q,[],true);
+  assert.equal(late.moves[8],80);
+  const patterns=JSON.parse(fs.readFileSync(new URL('../fno/patterns.json',import.meta.url)));
+  const base=advance(fresh(day),q,now(600),model);
+  const check=advance(fresh(day),q,now(600),{...model,patterns});
+  assert(check.decision.pattern.tags.length);
+  assert.deepEqual(check.decision.legs,base.decision.legs);
+  stamps.splice(2,1);
+  q.reference=await recent(read,now(600),q,[],true);
+  assert.equal(q.reference.moves,null);
+  const sparse=advance(fresh(day),q,now(600),{...model,patterns});
+  assert.equal(sparse.decision.pattern,null);
+  assert.deepEqual(sparse.decision.legs,base.decision.legs);
+  stamps.push(559);
+  await assert.rejects(recent(read,now(600),q,[],true),/Missing exact/);
+});
+
+test('malformed top-of-book and candle data cannot authorize a fill',async()=>{
+  const plan=advance(fresh(day),quotes(),now(600),model);
+  for(const bad of [NaN,Infinity,'119.9']){
+    const q=quotes();q.strikes[25000].ce.top_bid_price=bad;
+    assert.throws(()=>advance(plan,q,now(610),model),/liquidity/);
+  }
+  for(const change of [{ts:(ms(609)-12000)/1000+.1},{v:'100'},{c:Infinity},{c:'120'}]){
+    const candles=[{ts:(ms(609)-12000)/1000,c:120,v:100,...change}];
+    await assert.rejects(recent(async()=>({NFO_50000:{candles}}),now(610),quotes(),plan.decision.legs,false),/fresh/);
+  }
+  const updated=advance(plan,quotes(),clock(ms(600)+20000),model);
+  assert.equal(updated.samples.length,1);
+});
+
+test('paper comparison is saved before entry and cannot alter a plan, fill or exit',async()=>{
+  const observer=JSON.parse(fs.readFileSync(new URL('../fno/observer.json',import.meta.url)));
+  const simulate=async bundle=>{
+    const DB=database();
+    let t=600;
+    const site=makeServer(bundle,resources,broker(()=>ms(t),()=>t>=615?155:120),()=>ms(t));
+    let state;
+    for(t of [600,610,615,620]){
+      const response=await site.fetch(request('/tick','POST'),{DB});
+      assert.equal(response.status,200);
+      state=(await response.json()).state;
+      if(t===600){
+        assert.equal(state.status,'PLANNED');
+        assert.equal(state.closed,null);
+        const stored=(await stateFor(DB,day)).state;
+        assert.deepEqual(stored.decision.observation,state.decision.observation);
+      }
+    }
+    DB.db.close();
+    return state;
+  };
+  const base=await simulate(assets), compared=await simulate({...assets,observer});
+  assert.equal(compared.decision.observation.version,'chain-boost-v1');
+  assert(Number.isFinite(compared.decision.observation.p));
+  delete compared.decision.observation;
+  assert.deepEqual(compared,base);
+  const broken=structuredClone(observer);
+  broken.sides.Call.trees=null;
+  assert.deepEqual(await simulate({...assets,observer:broken}),base);
+  const failure=advance(fresh(day),quotes(),now(600),{...model,observe:()=>{throw Error('missing')}});
+  assert.deepEqual(failure,advance(fresh(day),quotes(),now(600),model));
 });

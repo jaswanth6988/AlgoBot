@@ -1,4 +1,5 @@
 // Pure NIFTY decision and paper fill logic. The broker adapter only supplies quotes.
+import {scanMorning} from './patterns.mjs';
 const SIZE=65, TARGET=1500, LOSS=-1250, END=905;
 const baskets={Call:[['ce',0,1]],Put:[['pe',0,1]],
   'Bull put':[['pe',-100,-1],['pe',-200,1]],
@@ -52,12 +53,12 @@ function features(day,expiry,open,mid,chain){
     Math.abs(move),total/spot,(down-up)/total,(cu+pd)/total,(c-p+k-spot)/spot,
     total/(c0+p0)-1,b-a,move/dte]};
 }
-function settle(legs,closing,qty=SIZE){
+function settle(legs,closing,qty=SIZE,slip=.5){
   let gross=0,fees=0,slippage=0;
   legs.forEach((leg,i)=>{
     const a=leg.price,b=closing[i].price;
     const buy=leg.sign>0?a:b,sell=leg.sign>0?b:a;
-    const debit=(buy+.5)*qty,credit=Math.max(.05,sell-.5)*qty;
+    const debit=(buy+slip)*qty,credit=Math.max(.05,sell-slip)*qty;
     gross+=(sell-buy)*qty;
     slippage+=(sell-buy)*qty-(credit-debit);
     fees+=1.18*(40+(debit+credit)*.000356301)+credit*.0015+debit*.00003;
@@ -72,6 +73,7 @@ function fill(legs,chain,exit){
     const price=buy?q.top_ask_price:q.top_bid_price;
     const amount=buy?q.top_ask_quantity:q.top_bid_quantity;
     ensure(Number.isFinite(price)&&price>0&&Number.isFinite(amount)&&amount>=SIZE&&
+      Number.isFinite(q.top_bid_price)&&Number.isFinite(q.top_ask_price)&&
       q.top_bid_price>0&&q.top_ask_price>=q.top_bid_price,'Insufficient displayed liquidity');
     if(!exit){
       ensure((q.top_ask_price-q.top_bid_price)/q.top_ask_price<=.025,'Entry spread exceeds 2.5%');
@@ -101,12 +103,13 @@ function advance(prior,packet,now,model){
   if(['CLOSED','SKIPPED','STOPPED','UNRESOLVED'].includes(s.status))return s;
   if(t>=915){closeDay(s,t);return s}
   if(t<555||[0,6].includes(now.weekday))return s;
-  ensure(packet&&packet.spot>0&&packet.expiry&&(!s.expiry||s.expiry===packet.expiry),
+  ensure(packet&&Number.isFinite(packet.spot)&&packet.spot>0&&packet.expiry&&(!s.expiry||s.expiry===packet.expiry),
          'Invalid or changed option expiry');
   s.expiry=packet.expiry;s.at=now.ms;s.steps++;
   s.latest={minute:t,spot:packet.spot,atm:packet.atm,ce:packet.ce,pe:packet.pe,
     iv:packet.iv,oi:packet.oi,delay:packet.delay};
   if(s.samples.at(-1)?.t!==t)s.samples.push({t,v:packet.spot});
+  else s.samples.at(-1).v=packet.spot;
   if(![1,3].includes(now.weekday)){
     if(s.status!=='OBSERVATION ONLY')note(s,t,'No entry','Tuesday, Thursday and Friday are excluded');
     s.status='OBSERVATION ONLY';
@@ -125,6 +128,9 @@ function advance(prior,packet,now,model){
     const f=features(s.day,s.expiry,packet.reference.open,packet.reference.mid,packet);
     const scores=predict(model,f.x),action=choose(scores);
     s.decision={strike:f.strike,scores,action,t,move:f.x[5]};
+    if(model.patterns){
+      s.decision.pattern=scanMorning(s.day,packet.reference.moves,action,model.patterns);
+    }
     if(model.comparison){
       const extra=predict(model.comparison,f.x);
       s.decision.comparison={action:choose(extra),scores:extra};
@@ -132,6 +138,13 @@ function advance(prior,packet,now,model){
     if(!action){s.status='SKIPPED';note(s,t,'No trade','All estimated profits are non-positive');return s}
     s.decision.legs=makeLegs(s,packet);
     s.status='PLANNED';
+    // The paper server can record a second forecast only after the decision and legs are fixed.
+    if(model.observe){
+      try{
+        const observation=model.observe(s.day,action,[...f.x]);
+        if(observation)s.decision.observation=observation;
+      }catch{} // An unavailable comparison must never prevent a paper session.
+    }
     note(s,t,'Plan',action+' · ATM '+f.strike+' · next entry check 10:10');
     return s;
   }
@@ -151,7 +164,7 @@ function advance(prior,packet,now,model){
   h.mark=mark;
   if((s.pending&&t>=s.pending.due)||t>=END){
     const reason=s.pending?.reason||'Time';
-    s.closed={...mark,reason,entry:h.legs,entryTime:h.t,exit,exitTime:t};
+    s.closed={...mark,stress:settle(h.legs,exit,SIZE,1).net,reason,entry:h.legs,entryTime:h.t,exit,exitTime:t};
     note(s,t,'Paper exit',reason+' · net ₹'+mark.net.toFixed(2));
     s.holding=null;s.pending=null;s.status='CLOSED';return s;
   }

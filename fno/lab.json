@@ -1,0 +1,584 @@
+{
+  "calibration": 238,
+  "paired": 202,
+  "validation": 367,
+  "test": 306,
+  "start": "2025-07-01",
+  "end": "2026-09-25",
+  "distinct_entry_paths": 24037,
+  "configurations": 1048576,
+  "eligible": 181024,
+  "positive_scores": 1019,
+  "selected": "Premium confirmation",
+  "families": [
+    {
+      "family": "Early move",
+      "entry_index": 2275,
+      "exit_index": 25,
+      "orientation": "Fade",
+      "strength_percentile": 0,
+      "bands": [
+        "Middle half",
+        "At or above median",
+        "Any",
+        "Middle half"
+      ],
+      "take": 2250,
+      "stop": 750,
+      "end": 905,
+      "score": 28.4811,
+      "validation": {
+        "closed": 70,
+        "wins": 31,
+        "net": 44984.59,
+        "stress": 40437.88,
+        "drawdown": 3916.56,
+        "without_three_best": 31026.85,
+        "block_interval": [
+          14380.05,
+          78425.26
+        ],
+        "late_closed": 70,
+        "late_wins": 29,
+        "late_net": 32704.36,
+        "late_stress": 28157.68,
+        "late_drawdown": 6227.16,
+        "late_without_three_best": 18983.97,
+        "late_block_interval": [
+          299.04,
+          68563.42
+        ]
+      },
+      "test": {
+        "closed": 60,
+        "wins": 18,
+        "net": 4899.42,
+        "stress": 1002.24,
+        "drawdown": 10863.14,
+        "without_three_best": -6099.13,
+        "block_interval": [
+          -20127.69,
+          31349.35
+        ],
+        "late_closed": 60,
+        "late_wins": 22,
+        "late_net": 17450.14,
+        "late_stress": 13553.02,
+        "late_drawdown": 10956.24,
+        "late_without_three_best": 2968.25,
+        "late_block_interval": [
+          -12077.14,
+          49390.25
+        ]
+      }
+    },
+    {
+      "family": "Late move",
+      "entry_index": 1092,
+      "exit_index": 23,
+      "orientation": "Follow",
+      "strength_percentile": 40,
+      "bands": [
+        "Below median",
+        "Any",
+        "Below median",
+        "Any"
+      ],
+      "take": 1500,
+      "stop": 1750,
+      "end": 905,
+      "score": 28.7301,
+      "validation": {
+        "closed": 63,
+        "wins": 36,
+        "net": 35522.88,
+        "stress": 31430.84,
+        "drawdown": 12966.03,
+        "without_three_best": 19662.24,
+        "block_interval": [
+          -1816.35,
+          74598.15
+        ],
+        "late_closed": 63,
+        "late_wins": 35,
+        "late_net": 34476.77,
+        "late_stress": 30384.81,
+        "late_drawdown": 13294.27,
+        "late_without_three_best": 18115.11,
+        "late_block_interval": [
+          -2604.88,
+          70975.0
+        ]
+      },
+      "test": {
+        "closed": 26,
+        "wins": 14,
+        "net": 7799.7,
+        "stress": 6110.96,
+        "drawdown": 8056.86,
+        "without_three_best": -1274.21,
+        "block_interval": [
+          -11334.0,
+          27724.68
+        ],
+        "late_closed": 26,
+        "late_wins": 11,
+        "late_net": -7314.52,
+        "late_stress": -9003.28,
+        "late_drawdown": 13242.54,
+        "late_without_three_best": -15678.28,
+        "late_block_interval": [
+          -27966.81,
+          13922.43
+        ]
+      }
+    },
+    {
+      "family": "Morning move",
+      "entry_index": 3363,
+      "exit_index": 25,
+      "orientation": "Fade",
+      "strength_percentile": 50,
+      "bands": [
+        "Any",
+        "At or above median",
+        "Any",
+        "Middle half"
+      ],
+      "take": 2250,
+      "stop": 750,
+      "end": 905,
+      "score": 11.06,
+      "validation": {
+        "closed": 63,
+        "wins": 21,
+        "net": 25901.42,
+        "stress": 21809.37,
+        "drawdown": 11488.86,
+        "without_three_best": 8290.0,
+        "block_interval": [
+          -6160.53,
+          61561.44
+        ],
+        "late_closed": 63,
+        "late_wins": 22,
+        "late_net": 27862.81,
+        "late_stress": 23770.79,
+        "late_drawdown": 10442.73,
+        "late_without_three_best": 10317.4,
+        "late_block_interval": [
+          -8431.31,
+          69254.87
+        ]
+      },
+      "test": {
+        "closed": 68,
+        "wins": 20,
+        "net": 4713.63,
+        "stress": 296.81,
+        "drawdown": 10227.92,
+        "without_three_best": -6790.34,
+        "block_interval": [
+          -23925.03,
+          34463.73
+        ],
+        "late_closed": 68,
+        "late_wins": 24,
+        "late_net": 19884.7,
+        "late_stress": 15467.96,
+        "late_drawdown": 9956.53,
+        "late_without_three_best": 5103.2,
+        "late_block_interval": [
+          -11728.59,
+          53973.22
+        ]
+      }
+    },
+    {
+      "family": "Acceleration",
+      "entry_index": 580,
+      "exit_index": 19,
+      "orientation": "Follow",
+      "strength_percentile": 20,
+      "bands": [
+        "Below median",
+        "Any",
+        "Below median",
+        "Any"
+      ],
+      "take": 1500,
+      "stop": 1000,
+      "end": 905,
+      "score": 32.2819,
+      "validation": {
+        "closed": 70,
+        "wins": 35,
+        "net": 48141.35,
+        "stress": 43594.64,
+        "drawdown": 5701.3,
+        "without_three_best": 29690.89,
+        "block_interval": [
+          12400.52,
+          85691.25
+        ],
+        "late_closed": 70,
+        "late_wins": 34,
+        "late_net": 33867.08,
+        "late_stress": 29320.41,
+        "late_drawdown": 13527.5,
+        "late_without_three_best": 17822.47,
+        "late_block_interval": [
+          -949.53,
+          68983.88
+        ]
+      },
+      "test": {
+        "closed": 39,
+        "wins": 16,
+        "net": 4361.43,
+        "stress": 1828.32,
+        "drawdown": 8054.91,
+        "without_three_best": -4050.89,
+        "block_interval": [
+          -15370.38,
+          24384.7
+        ],
+        "late_closed": 39,
+        "late_wins": 15,
+        "late_net": -937.3,
+        "late_stress": -3470.43,
+        "late_drawdown": 8190.37,
+        "late_without_three_best": -9712.69,
+        "late_block_interval": [
+          -21519.54,
+          20373.38
+        ]
+      }
+    },
+    {
+      "family": "Wing skew",
+      "entry_index": 260,
+      "exit_index": 22,
+      "orientation": "Follow",
+      "strength_percentile": 10,
+      "bands": [
+        "Any",
+        "Any",
+        "Below median",
+        "Any"
+      ],
+      "take": 1500,
+      "stop": 1750,
+      "end": 810,
+      "score": 71.6318,
+      "validation": {
+        "closed": 173,
+        "wins": 91,
+        "net": 70435.25,
+        "stress": 59198.46,
+        "drawdown": 17209.63,
+        "without_three_best": 53363.71,
+        "block_interval": [
+          11473.36,
+          129415.61
+        ],
+        "late_closed": 173,
+        "late_wins": 90,
+        "late_net": 66129.38,
+        "late_stress": 54892.65,
+        "late_drawdown": 16028.9,
+        "late_without_three_best": 49423.99,
+        "late_block_interval": [
+          10037.19,
+          120573.28
+        ]
+      },
+      "test": {
+        "closed": 110,
+        "wins": 45,
+        "net": -14951.9,
+        "stress": -22096.56,
+        "drawdown": 25780.19,
+        "without_three_best": -27295.6,
+        "block_interval": [
+          -57156.82,
+          26965.39
+        ],
+        "late_closed": 110,
+        "late_wins": 43,
+        "late_net": -25677.93,
+        "late_stress": -32822.68,
+        "late_drawdown": 33999.83,
+        "late_without_three_best": -36689.62,
+        "late_block_interval": [
+          -65255.69,
+          13845.27
+        ]
+      }
+    },
+    {
+      "family": "Parity gap",
+      "entry_index": 227,
+      "exit_index": 27,
+      "orientation": "Follow",
+      "strength_percentile": 0,
+      "bands": [
+        "Middle half",
+        "At or above median",
+        "Any",
+        "Middle half"
+      ],
+      "take": 2250,
+      "stop": 1000,
+      "end": 905,
+      "score": 45.0297,
+      "validation": {
+        "closed": 69,
+        "wins": 33,
+        "net": 46444.1,
+        "stress": 41962.43,
+        "drawdown": 11742.1,
+        "without_three_best": 31276.41,
+        "block_interval": [
+          6598.09,
+          87596.24
+        ],
+        "late_closed": 69,
+        "late_wins": 31,
+        "late_net": 40403.62,
+        "late_stress": 35921.95,
+        "late_drawdown": 12009.84,
+        "late_without_three_best": 25411.5,
+        "late_block_interval": [
+          -802.23,
+          83324.87
+        ]
+      },
+      "test": {
+        "closed": 59,
+        "wins": 16,
+        "net": -14321.99,
+        "stress": -18154.16,
+        "drawdown": 27846.37,
+        "without_three_best": -26696.57,
+        "block_interval": [
+          -39395.09,
+          12665.27
+        ],
+        "late_closed": 60,
+        "late_wins": 19,
+        "late_net": -8449.73,
+        "late_stress": -12346.88,
+        "late_drawdown": 22423.24,
+        "late_without_three_best": -22020.77,
+        "late_block_interval": [
+          -35851.98,
+          19986.7
+        ]
+      }
+    },
+    {
+      "family": "Premium confirmation",
+      "entry_index": 40,
+      "exit_index": 26,
+      "orientation": "Follow",
+      "strength_percentile": 0,
+      "bands": [
+        "Any",
+        "At or above median",
+        "At or above median",
+        "Any"
+      ],
+      "take": 2250,
+      "stop": 1000,
+      "end": 810,
+      "score": 72.8604,
+      "validation": {
+        "closed": 131,
+        "wins": 58,
+        "net": 67119.11,
+        "stress": 58610.32,
+        "drawdown": 11587.37,
+        "without_three_best": 46450.07,
+        "block_interval": [
+          21039.89,
+          116272.21
+        ],
+        "late_closed": 131,
+        "late_wins": 57,
+        "late_net": 62203.54,
+        "late_stress": 53694.79,
+        "late_drawdown": 15391.91,
+        "late_without_three_best": 42302.57,
+        "late_block_interval": [
+          11077.7,
+          117811.23
+        ]
+      },
+      "test": {
+        "closed": 129,
+        "wins": 31,
+        "net": -50557.26,
+        "stress": -58936.08,
+        "drawdown": 55255.87,
+        "without_three_best": -66065.76,
+        "block_interval": [
+          -90850.35,
+          -11054.44
+        ],
+        "late_closed": 129,
+        "late_wins": 32,
+        "late_net": -46170.41,
+        "late_stress": -54549.28,
+        "late_drawdown": 47601.51,
+        "late_without_three_best": -61072.01,
+        "late_block_interval": [
+          -84846.37,
+          -7448.72
+        ]
+      }
+    },
+    {
+      "family": "Ridge with interactions",
+      "entry_index": 163,
+      "exit_index": 27,
+      "orientation": "Follow",
+      "strength_percentile": 0,
+      "bands": [
+        "At or above median",
+        "At or above median",
+        "Any",
+        "Middle half"
+      ],
+      "take": 2250,
+      "stop": 1000,
+      "end": 905,
+      "score": 23.1571,
+      "validation": {
+        "closed": 78,
+        "wins": 33,
+        "net": 49346.31,
+        "stress": 44280.06,
+        "drawdown": 11904.02,
+        "without_three_best": 30594.21,
+        "block_interval": [
+          8100.65,
+          92484.41
+        ],
+        "late_closed": 78,
+        "late_wins": 33,
+        "late_net": 35591.56,
+        "late_stress": 30525.22,
+        "late_drawdown": 12957.17,
+        "late_without_three_best": 16774.42,
+        "late_block_interval": [
+          -6188.26,
+          79533.05
+        ]
+      },
+      "test": {
+        "closed": 93,
+        "wins": 24,
+        "net": -19050.04,
+        "stress": -25090.55,
+        "drawdown": 29571.47,
+        "without_three_best": -32628.25,
+        "block_interval": [
+          -52717.35,
+          15946.33
+        ],
+        "late_closed": 94,
+        "late_wins": 24,
+        "late_net": -22123.02,
+        "late_stress": -28228.56,
+        "late_drawdown": 35492.07,
+        "late_without_three_best": -37032.19,
+        "late_block_interval": [
+          -57578.76,
+          15573.98
+        ]
+      }
+    }
+  ],
+  "quarterly": {
+    "periods": [
+      {
+        "last_used": "2025-06-30",
+        "start": "2025-07-01",
+        "end": "2025-09-30",
+        "family": "Premium confirmation",
+        "entry_index": 40,
+        "exit_index": 26,
+        "closed": 20,
+        "net": -7122.83,
+        "stress": -8421.88
+      },
+      {
+        "last_used": "2025-09-30",
+        "start": "2025-10-01",
+        "end": "2025-12-31",
+        "family": "Wing skew",
+        "entry_index": 260,
+        "exit_index": 22,
+        "closed": 24,
+        "net": -9236.05,
+        "stress": -10794.87
+      },
+      {
+        "last_used": "2025-12-31",
+        "start": "2026-01-01",
+        "end": "2026-03-30",
+        "family": "Parity gap",
+        "entry_index": 224,
+        "exit_index": 27,
+        "closed": 25,
+        "net": -2131.42,
+        "stress": -3755.21
+      },
+      {
+        "last_used": "2026-03-30",
+        "start": "2026-04-01",
+        "end": "2026-06-30",
+        "family": "Wing skew",
+        "entry_index": 1283,
+        "exit_index": 29,
+        "closed": 10,
+        "net": 1067.86,
+        "stress": 418.31
+      },
+      {
+        "last_used": "2026-06-30",
+        "start": "2026-07-01",
+        "end": "2026-09-25",
+        "family": "Late move",
+        "entry_index": 1344,
+        "exit_index": 15,
+        "closed": 4,
+        "net": -96.59,
+        "stress": -356.4
+      }
+    ],
+    "total": {
+      "closed": 83,
+      "wins": 27,
+      "net": -17519.03,
+      "stress": -22910.05,
+      "drawdown": 24379.7,
+      "without_three_best": -29318.98,
+      "block_interval": [
+        -50760.85,
+        18768.53
+      ],
+      "late_closed": 83,
+      "late_wins": 25,
+      "late_net": -29095.04,
+      "late_stress": -34486.13,
+      "late_drawdown": 29095.04,
+      "late_without_three_best": -39929.94,
+      "late_block_interval": [
+        -60051.25,
+        3063.59
+      ]
+    }
+  }
+}

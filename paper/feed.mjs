@@ -39,10 +39,10 @@ async function chainAt(read,expiry){
     if(Number.isFinite(+k))strikes[+k]=v;
   }
   const at=strikes[atm];
-  ensure(at?.ce?.last_price>0&&at?.pe?.last_price>0,'Both ATM premiums are required');
+  ensure([at?.ce?.last_price,at?.pe?.last_price].every(v=>Number.isFinite(v)&&v>0),'Both ATM premiums are required');
   const ce=at.ce,pe=at.pe;
   return {spot,atm,expiry,strikes,ce:ce.last_price,pe:pe.last_price,
-    iv:[ce.iv??null,pe.iv??null],oi:[ce.oi??null,pe.oi??null]};
+    iv:[ce.iv,pe.iv].map(v=>Number.isFinite(v)?v:null),oi:[ce.oi,pe.oi].map(v=>Number.isFinite(v)?v:null)};
 }
 async function confirmContracts(read,expiry,legs){
   const info=await read('instruments/search',{underlying:'NIFTY',segment:'DERIVATIVE',
@@ -71,16 +71,24 @@ async function recent(read,now,chain,legs,featureTime){
   const array=code=>candles[code]?.candles;
   for(const code of codes){
     const rows=array(code);
-    ensure(Array.isArray(rows)&&rows.some(c=>c.ts*1000>=end-180000&&c.ts*1000<end&&c.c>0&&
-        (code===INDEX||c.v>0)),'Missing fresh completed bars. No simulated fill.');
+    ensure(Array.isArray(rows)&&rows.some(c=>Number.isInteger(c.ts)&&c.ts%60===0&&
+        c.ts*1000>=end-180000&&c.ts*1000<end&&Number.isFinite(c.c)&&c.c>0&&
+        (code===INDEX||(Number.isFinite(c.v)&&c.v>0))),'Missing fresh completed bars. No simulated fill.');
   }
   if(!featureTime)return;
-  function before(code,t){
-    const c=array(code).find(c=>c.ts*1000===dt+(t-1)*60000);
-    ensure(c&&Number.isFinite(c.c)&&c.c>0,'Missing exact morning reference bars');
-    return c.c;
+  function before(code,t,required=true){
+    const rows=array(code).filter(c=>c.ts===dt/1000+(t-1)*60);
+    const v=rows.length===1?rows[0].c:null;
+    if(Number.isFinite(v)&&v>0)return v;
+    ensure(!required,'Missing exact morning reference bars');
+    return null;
   }
-  return {open:{spot:before(INDEX,560),strikes:{[chain.atm]:{
+  // Optional five-minute samples must never substitute a later bar or block the base model.
+  const open=before(INDEX,560);
+  const last=now.minute===600?chain.spot:before(INDEX,600,false);
+  const path=Array.from({length:8},(_,i)=>before(INDEX,560+i*5,false)).concat(last);
+  const moves=path.includes(null)?null:path.map(v=>Math.round((v/open-1)*1e6)/100);
+  return {moves,open:{spot:open,strikes:{[chain.atm]:{
     ce:{last_price:before(codes[1],560)},pe:{last_price:before(codes[2],560)}}}},mid:before(INDEX,580)};
 }
 async function step(prev,model,read,time=Date.now){

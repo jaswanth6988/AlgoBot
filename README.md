@@ -1,10 +1,44 @@
 # AlgoBot · NIFTY F&O paper desk
 
-**v4** adds a private web application, a local Windows runner, trained NIFTY index options and futures models, a paper journal and reproducible historical tests. No real orders can be submitted. [Open the setup, results and data guide](docs/FNO.md).
+The **paper desk** shows historical results, the current simulated position and a decision journal. The pattern explorer compares the morning NIFTY path with earlier sessions. The web desk and default terminal mode simulate all trades. [Setup, results and data guide](docs/FNO.md)
 
-The capped options test closed 96 paper baskets with 43 wins. Estimated net was ₹2,461, falling to a loss of ₹4,164 with doubled slippage. Worst drawdown was ₹24,424. The futures model lost money. Use this build only to observe execution and measure out-of-sample performance.
+![AlgoBot paper desk with historical NIFTY options results](docs/paper-desk.png)
 
-**Local paper session on Windows** — [download the full ZIP](https://github.com/jaswanth6988/AlgoBot/archive/refs/heads/main.zip), extract it, install Python 3.11+ and Node.js 24, and run **PaperSession.cmd** on a trading day after 07:00 IST and before 09:15. Use a fresh INDstocks access token only in the masked local prompt. Keep the computer awake. The hosted application is owner-private and its journal is separate.
+## Start the paper desk
+
+Install [Node.js 24 LTS](https://nodejs.org/) or newer. No broker token is needed to explore the research.
+
+- **Windows** — Extract the repository and double-click **PaperDesk.cmd**. Keep the terminal open.
+- **macOS or Linux** — From the repository root run `node paper/local.mjs` and open the printed local address.
+- **Offline copy** — Run `node paper/local.mjs --offline` and open `out/AlgoBot.html`. It includes historical research only. There is no feed or personal journal in this file.
+
+On the desk, switch between options and futures, turn on **2× slippage**, or select **Drawdown**. Hover over the chart or use the arrow keys. Select a date in the options journal to compare the model’s six basket estimates with the later simulations. **Patterns** filters by price movement. **Research** compares strategies and lets you change simulated costs.
+
+For forward **options** monitoring, connect on a trading day after 07:00 IST and before 09:15. Use a fresh INDstocks token only in the private connection dialog. Keep the tab visible and the computer awake. The separate terminal launcher **PaperSession.cmd** requires Python 3.11+ and Node.js 24 and shares the local journal. Run only one monitor. A hosted deployment has a separate journal.
+
+## Execution modes
+
+**Paper is the default.** `python paper/run.py` and `python paper/run.py --paper` both simulate orders. **PaperDesk.cmd** and **PaperSession.cmd** always use paper mode. They do not switch to real orders when you fund your account.
+
+A separate supervised terminal command can submit **one real NSE NIFTY long option order** with linked price triggers after a budget check and typed confirmation. It requires a registered static IP and NSE F&O access. It has been tested only with a simulated broker. Cancellation and time exits require you to act in INDmoney. [Read the real-order limits and recovery guide](docs/LIVE.md).
+
+## AI and strategy research
+
+Ridge regression estimates net rupees and logistic regression scores wins. A nearest-neighbour comparison describes similar mornings. All inference is local to the application, with no GPT or external AI service.
+
+**Research → Options → Can chart review reach 80% wins?** Try 112 shuffled charts and compare your choices with a one-time ChatGPT review. Combining three previously profitable methods won 58 of 112 simulated trades. Chart review kept 27 winners in 51 trades and reduced total net by ₹22,726.78. The three methods were chosen with hindsight. [See the selection test, costs and limitations](docs/CHART-CHECK.md).
+
+**Research → Options → Did accuracy improve?** compares 96 probability models and 576 filters. The selected model predicted 50 of 90 historical outcomes correctly but missed 40 of 42 winners. Its filter lost ₹4,155.89. The paper journal now compares forecasts on the first 100 new eligible single-option trades without affecting orders. [See the accuracy study and ₹40,000 replay](docs/ACCURACY.md).
+
+**Research → Options → AI and pattern tests** compares 28 approaches over 11 quarters. V-shaped reversals did best in this simulation. Moving the midpoint five minutes in either direction erased the gain. The added tree models lost money. [Review the assumptions, comparisons and limitations](docs/WALKFORWARD.md).
+
+**Journal → Save review** builds a local JSON file for an optional second opinion in ChatGPT. Choose **Recorded sessions** for up to 30 recent paper sessions, or **Historical options** for all 126 simulation dates. Check the file before attaching it to a chat. Saving it sends nothing. Keep broker tokens, account details and databases private. [See the review format and an example request](docs/WALKFORWARD.md#reviewing-a-paper-journal-in-chatgpt).
+
+**Research → Options → Strategy lab** compares 1,048,576 parameter settings across eight signal families. The selection winner lost ₹50,557.26 on later dates. Quarterly reselection lost ₹17,519.03. All experimental strategies remain separate from the order path. [Read the study and results](docs/LAB.md).
+
+## Read the risk first
+
+The capped options simulation closed 96 baskets with 43 wins. Net was ₹2,460.78 after estimated costs and −₹4,164.29 at double slippage. Maximum drawdown reached ₹24,424.35. The futures model lost money. A new test requiring support from similar mornings lost ₹7,618.02 over 39 closed baskets. Pattern matching is for comparison only. It does not change the forward rule. [Review the experiment](docs/FNO.md#morning-pattern-review) before interpreting a match.
 
 ## Desktop and order-book research · v3
 

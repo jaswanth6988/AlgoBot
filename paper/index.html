@@ -2,56 +2,216 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="dark"><title>AlgoBot | NIFTY paper desk</title>
+<meta name="color-scheme" content="dark light"><title>AlgoBot | NIFTY paper desk</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 36'%3E%3Cpath fill='%234cdeb2' d='M1 31 16 4h8L9 31zm12 0 10-18 4 7-6 11zm12-21 3-6 12 27h-9l-4-9 4 0z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/desk.css"><script src="/desk.js" defer></script>
 </head>
 <body>
 <header><div class="wrap nav">
-  <div class="brand"><svg width="38" height="36" viewBox="0 0 40 36" fill="none" aria-hidden="true"><path d="M3 28 15 6l10 20h11L26 8 14 29H3" stroke="currentColor" stroke-linejoin="round" stroke-width="3.3"/></svg>AlgoBot</div>
-  <nav aria-label="Sections"><button data-tab="desk" class="active">Paper desk</button><button data-tab="research">Research</button><button data-tab="journal">Journal</button><button data-tab="guide">Setup</button></nav>
-  <div class="clock"><span id="clock"></span> IST</div>
+  <div class="brand"><svg width="38" height="36" viewBox="0 0 40 36" aria-hidden="true">
+    <path fill="currentColor" d="M1 31 16 4h8L9 31zm12 0 10-18 4 7-6 11zm12-21 3-6 12 27h-9l-4-9 4 0z"/>
+  </svg>AlgoBot</div>
+  <nav aria-label="Main">
+    <button data-tab="desk" class="active" aria-current="page"><i data-icon="grid"></i>Paper desk</button>
+    <button data-tab="patterns"><i data-icon="scan"></i>Patterns</button>
+    <button data-tab="research"><i data-icon="chart"></i>Research</button>
+    <button data-tab="journal"><i data-icon="book"></i>Journal</button>
+    <button data-tab="guide"><i data-icon="settings"></i>Setup</button>
+  </nav>
+  <div class="clock"><i data-icon="clock"></i><span id="clock"></span> IST</div>
+  <button id="theme" class="icon" aria-label="Use light theme"><i data-icon="sun"></i></button>
 </div></header>
 <main class="wrap">
 <div id="notice" role="status" hidden></div>
 <section id="desk" class="tab">
-  <div class="between title"><div><div class="eyebrow"><span class="dot"></span> NSE &nbsp; / &nbsp; INDEX OPTIONS &nbsp; / &nbsp; PAPER ONLY</div>
-    <h1>NIFTY 50</h1><div id="today" class="sub"></div></div>
-    <div class="actions"><button class="muted" id="openSetup">How it works</button><button id="start" class="primary">Connect INDstocks</button><button id="stop" class="danger" hidden>End session</button></div>
+  <div class="between title">
+    <div><div class="heading"><h1>NIFTY 50</h1><span class="badge"><i data-icon="flask"></i>Paper only</span></div>
+      <div class="sub"><span>NSE</span><span class="dot"></span><span id="market">Index options</span><span class="dot"></span><span id="today"></span></div>
+    </div>
+    <div class="actions">
+      <button type="button" id="sourceToggle" hidden>History</button>
+      <div class="switch" id="chartTabs" aria-label="Historical market"><button data-kind="options" class="active" aria-pressed="true">Options</button><button data-kind="futures" aria-pressed="false">Futures</button></div>
+      <button id="start" class="primary" disabled><i data-icon="plug"></i><span id="startText">Connect INDstocks</span></button>
+      <button id="stop" class="danger" hidden>End session</button>
+    </div>
   </div>
+  <div id="metrics" aria-label="Historical results"></div>
   <div class="split">
-    <div class="card">
-      <div class="between"><h2 id="chartTitle">Historical paper P&amp;L</h2><div id="chartTabs" class="switch"><button data-kind="options" class="active">Options</button><button data-kind="futures">Futures</button></div></div>
-      <div class="big" id="equity"></div><div class="sub" id="chartInfo"></div>
-      <div class="plot"><canvas id="chart" aria-label="Cumulative net profit or observed spot index" role="img"></canvas><output id="hover" hidden></output></div>
-      <div class="facts" id="summary"></div><p class="fine" id="caution"></p>
-    </div>
-    <div class="card monitor">
-      <div class="between"><h2>Session monitor</h2><span id="status" class="chip">Offline</span></div>
+    <article class="card performance">
+      <div class="between">
+        <h2 id="chartTitle">Cumulative P&amp;L</h2>
+        <div class="ranges" id="ranges" aria-label="Chart window">
+          <button data-range="1">1M</button><button data-range="3">3M</button><button data-range="6">6M</button><button data-range="12">1Y</button><button data-range="0" class="active" aria-pressed="true">All</button>
+        </div>
+      </div>
+      <div class="between chart-meta"><div id="chartInfo" class="small"></div>
+        <button id="mode" class="text" aria-pressed="false"><i data-icon="down"></i><span>Drawdown</span></button>
+      </div>
+      <div class="plot"><canvas id="chart" tabindex="0" role="img" aria-label="Performance chart"></canvas><output id="hover" hidden></output></div>
+      <div class="chart-foot between"><div class="legend"><span id="lineName">Net P&amp;L</span><label id="stressLabel"><input id="stress" type="checkbox">2× slippage</label></div>
+        <div id="caution" class="small"></div></div>
+    </article>
+    <article class="card monitor">
+      <div class="between"><h2><i data-icon="pulse"></i>Session monitor</h2><span id="status" class="chip">Offline</span></div>
       <div id="live"></div>
+      <div class="eyebrow" id="timeline">Session schedule · IST</div>
       <div id="events"></div>
-      <p class="fine" id="keep">The desk can only poll while this tab stays open and awake. No real orders.</p>
-    </div>
+      <div class="hint"><i data-icon="info"></i><span id="keep"></span></div>
+    </article>
   </div>
   <div class="split lower">
-    <div class="card"><div class="between"><h2 id="logTitle">Latest historical decisions</h2><button class="text" data-tab="journal">Full journal</button></div><div id="log"></div></div>
-    <div class="card"><h2>Risk controls</h2><div id="risk"></div><p class="fine">Thresholds trigger a later exit check. Gaps and insufficient liquidity can increase losses.</p></div>
+    <article class="card"><div class="between"><h2><i data-icon="history"></i><span id="logTitle">Recent decisions</span></h2><button class="text" id="fullJournal">View journal <i data-icon="arrow"></i></button></div><div id="log"></div></article>
+    <article class="card"><h2><i data-icon="shield"></i>Paper risk controls</h2><div id="risk"></div><p class="fine">Triggers schedule a later exit. Gaps and thin liquidity can increase losses.</p></article>
   </div>
 </section>
+<section id="patterns" class="tab" hidden>
+  <div class="between title">
+    <div><h1>Pattern explorer</h1><div class="sub">NIFTY 50 · Options · 09:20–10:00 IST</div></div>
+    <div class="actions"><select id="patternFilter" aria-label="Filter patterns"></select>
+      <select id="scanDay" aria-label="Session date"></select></div>
+  </div>
+  <div class="split">
+    <article class="card"><div class="between"><h2 id="scanTitle">Morning path</h2><span class="small">Change in basis points</span></div>
+      <div id="tags"></div><div class="plot"><canvas id="path" role="img" aria-label="Morning pattern comparison"></canvas></div>
+      <div class="legend" id="comparisonLabel"></div>
+    </article>
+    <article class="card"><h2><i data-icon="scan"></i>Pattern check</h2><div id="matches"></div></article>
+  </div>
+  <article class="card spaced"><h2>Basket comparison</h2><div id="baskets"></div></article>
+  <article class="card spaced"><h2>What if the model needed pattern support?</h2><div id="patternStudy"></div></article>
+  <article class="card spaced"><h2>Pattern results</h2><div id="patternGroups"></div></article>
+</section>
 <section id="research" class="tab" hidden>
-  <div class="between title"><div><div class="eyebrow">RESEARCH &nbsp; / &nbsp; HELD-OUT SESSIONS</div><h1>Strategy results</h1><div id="range" class="sub"></div></div>
-    <div class="switch"><button data-kind="options" class="active">Options</button><button data-kind="futures">Futures</button></div></div>
-  <div class="card"><h2>Model check</h2><div id="audit"></div></div>
-  <div class="card spaced"><div class="between"><h2>Strategy comparison</h2><select id="sample" aria-label="Evaluation period"><option value="holdout">Unseen dates</option><option value="validation">Selection dates</option><option value="other_weekdays">Other weekdays</option></select></div>
-  <div id="comparison"></div></div>
-  <div class="card spaced"><h2>Quarterly breakdown</h2><div id="quarters"></div></div>
-  <div class="card spaced" id="robust"></div>
-  <div class="card spaced" id="sensitivity"></div>
-  <div class="card spaced"><h2>What was tested</h2><div id="method" class="copy"></div></div>
+  <div class="between title"><div><h1>Strategy results</h1><div id="range" class="sub"></div></div>
+    <div class="switch"><button data-kind="options" class="active" aria-pressed="true">Options</button><button data-kind="futures" aria-pressed="false">Futures</button></div></div>
+  <article class="card"><h2>Model check</h2><div id="audit"></div></article>
+  <article class="card spaced" id="chartCheck">
+    <div class="between"><h2><i data-icon="scan"></i>Can chart review reach 80% wins?</h2><span class="badge">Historical replay</span></div>
+    <div id="chartIntro"></div>
+    <div class="chart-study">
+      <div>
+        <div class="between">
+          <label for="caseIndex" id="caseTitle">Masked chart</label>
+          <select id="caseIndex" aria-label="Masked chart"></select>
+        </div>
+        <div class="plot"><canvas id="casePlot" role="img"></canvas></div>
+        <div class="legend"><span>Directional NIFTY</span><span class="second">2× premium change</span></div>
+        <p class="fine">Both lines use basis points of the opening index level at 09:20. For puts the NIFTY line is inverted. Upward moves favour the proposed side.</p>
+      </div>
+      <div class="case-controls">
+        <div class="eyebrow">Your paper decision · 10:00 IST</div>
+        <h2 id="caseSetup"></h2>
+        <p id="caseSource" class="fine"></p>
+        <div class="actions">
+          <button id="caseKeep" class="primary">Keep</button>
+          <button id="caseSkip">Skip</button>
+          <button id="caseNext" class="text">Next chart <i data-icon="arrow"></i></button>
+        </div>
+        <div id="caseResult" aria-live="polite"></div>
+        <div id="caseScore" class="fine"></div>
+      </div>
+    </div>
+    <div class="between lab-controls">
+      <label for="combineScenario">₹40,000 strategy comparison</label>
+      <select id="combineScenario">
+        <option value="standard">10:10 · standard costs</option>
+        <option value="double">10:10 · 2× slippage</option>
+        <option value="late">10:15 · standard costs</option>
+        <option value="both">10:15 · 2× slippage</option>
+      </select>
+    </div>
+    <div id="combineStats" aria-live="polite"></div>
+    <details><summary>How we selected strategies and reviewed charts</summary><div id="reviewMethods"></div></details>
+  </article>
+  <article class="card spaced" id="accuracy">
+    <div class="between"><h2><i data-icon="target"></i>Did accuracy improve?</h2><span class="badge">Paper comparison</span></div>
+    <div id="accuracyTop"></div>
+    <div id="hitRates"></div>
+    <div id="accuracyNote"></div>
+    <details><summary>Compare all four forecasts</summary><div id="forecastStats"></div></details>
+    <div class="between lab-controls">
+      <label for="accuracyScenario">₹40,000 account replay</label>
+      <select id="accuracyScenario">
+        <option value="normal">10:10 entry · standard costs</option>
+        <option value="stress">10:10 entry · 2× slippage</option>
+        <option value="late">10:15 entry · standard costs</option>
+        <option value="both">10:15 entry · 2× slippage</option>
+      </select>
+    </div>
+    <div id="screenStats" aria-live="polite"></div>
+    <details><summary>How the trials were selected</summary><div id="selectionStats"></div></details>
+    <details><summary>Inspect the 90 original trades</summary><div id="tradeAudit"></div></details>
+  </article>
+  <article class="card spaced" id="experiments">
+    <div class="between"><h2><i data-icon="layers"></i>AI and pattern tests</h2><span class="badge">Research only</span></div>
+    <p id="experimentNote" class="fine"></p>
+    <div class="between lab-controls">
+      <label for="strategy">Inspect a strategy</label>
+      <select id="strategy"></select>
+    </div>
+    <div id="strategyFacts" aria-live="polite"></div>
+    <div id="quarterPlot"></div>
+    <details id="reversal"><summary>V turn sensitivity to the midpoint and threshold</summary><div id="reversalGrid"></div></details>
+    <details><summary>Quarterly results and training cutoffs</summary><div id="folds"></div></details>
+    <div class="between lab-controls">
+      <select id="strategyGroup" aria-label="Compare strategy group">
+        <option value="Model">Model comparisons</option>
+        <option value="Pattern">Pattern rules</option>
+        <option value="Control">Simple benchmarks</option>
+        <option value="All">All strategies</option>
+      </select>
+      <select id="strategyDays" aria-label="Compare trading days">
+        <option value="full">All weekdays</option>
+        <option value="primary">Monday and Wednesday</option>
+      </select>
+    </div>
+    <div id="strategyComparison"></div>
+    <details><summary>How the tests work</summary>
+      <p class="fine">The models estimate a call’s and a put’s net result after double slippage. A tie or two non-positive estimates means no trade. The base ridge model uses 14 features. The other models add the morning path and pattern signals. Four votes requires agreement from at least four of the five models.</p>
+      <p class="fine">Each pattern rule buys a call on a bullish signal and a put on its opposite. Fade reverses that choice. Conflicting signals cancel. The controls buy the same side every eligible day. All methods use one lot, a ₹25,000 debit cap, estimated fees, a 10:10 entry and the same exit rules. Late entry repeats the test at 10:15. See Patterns for definitions.</p>
+      <p class="fine">The adjusted p-value measures evidence against a zero mean after accounting for all strategies in this comparison. We resample blocks of five trading dates together 5,000 times. This cannot correct for earlier experiments or market changes. A low p-value cannot guarantee a future gain.</p>
+    </details>
+  </article>
+  <article class="card spaced" id="lab">
+    <div class="between"><h2><i data-icon="flask"></i>Strategy lab</h2><span class="badge">Research only</span></div>
+    <div id="labSummary"></div>
+    <div class="between lab-controls"><label for="labFamily">Explore a strategy family</label><select id="labFamily"></select></div>
+    <div id="labResult" aria-live="polite"></div>
+    <details id="walkForward"><summary>Quarterly selection test</summary><div id="quarterlyTest"></div></details>
+    <details id="allFamilies"><summary>Compare all eight families</summary><div id="labTable"></div></details>
+  </article>
+  <article class="card spaced" id="costPanel"><div class="between"><h2>Slippage test</h2>
+    <label>Cost per unit per fill <select id="cost"></select></label></div><div id="costResult"></div></article>
+  <article class="card spaced"><div class="between"><h2>Strategy comparison</h2><select id="sample" aria-label="Evaluation period"><option value="holdout">Test dates</option><option value="validation">Selection dates</option><option value="other_weekdays">Other weekdays</option></select></div>
+  <div id="comparison"></div></article>
+  <article class="card spaced"><h2>Quarterly breakdown</h2><div id="quarters"></div></article>
+  <article class="card spaced" id="robust"></article>
+  <article class="card spaced" id="sensitivity"></article>
+  <article class="card spaced"><h2>What was tested</h2><div id="method" class="copy"></div></article>
 </section>
 <section id="journal" class="tab" hidden>
-  <div class="title between"><div><div class="eyebrow">AUDIT TRAIL</div><h1>Decision journal</h1></div>
-  <div class="actions"><select id="journalType" aria-label="Journal source"><option value="current">Recorded sessions</option><option value="options">Historical options</option><option value="futures">Historical futures</option></select><button id="export">Export JSON</button></div></div>
-  <div id="journalList" class="card"></div>
+  <div class="title between"><div><h1>Decision journal</h1><div class="sub" id="journalCount"></div></div>
+  <div class="actions"><select id="journalType" aria-label="Journal source"><option value="current">Recorded sessions</option><option value="options">Historical options</option><option value="futures">Historical futures</option></select>
+    <select id="outcome" aria-label="Filter results"><option value="all">All results</option><option value="win">Wins</option><option value="loss">Losses</option><option value="skip">Skipped</option></select>
+    <select id="basket" aria-label="Filter basket"></select>
+    <button id="export"><i data-icon="download"></i>Export JSON</button></div></div>
+  <article id="review" class="card">
+    <div class="between"><h2><i data-icon="shield"></i>ChatGPT review</h2>
+      <button id="reviewDownload"><i data-icon="download"></i>Save review</button></div>
+    <div id="reviewStats"></div>
+    <details><summary>What gets shared?</summary>
+      <p class="fine">Nothing is uploaded. The JSON file includes dates, morning moves, patterns, model estimates and simulated results. It excludes tokens, account details, contract IDs and event logs. Inspect it before attaching it to a chat. Never upload your broker token or trading database.</p>
+      <p class="fine">Suggested request</p>
+      <blockquote>Compare the model’s win scores with actual wins. Check losses by pattern, drawdown, costs and dependence on a few big trades. Separate unresolved trades. Propose one paper experiment and explain how to test it on unseen dates.</blockquote>
+    </details>
+  </article>
+  <article class="card spaced" id="forwardTrial" hidden>
+    <div class="between"><h2><i data-icon="target"></i>Forward accuracy check</h2>
+      <button id="refreshTrial" class="text">Refresh</button></div>
+    <div id="forwardStats" aria-live="polite"></div>
+    <p class="fine">The desk saves both win forecasts before entry. This comparison uses the first 100 paired, closed paper calls and puts after 30 September 2026 in this journal, including older sessions outside the 30 shown below. The second forecast cannot change a trade. The historical comparison is in Research.</p>
+  </article>
+  <article id="journalList" class="card spaced"></article>
 </section>
 <section class="tab" id="guide" hidden>
   <div class="title"><div class="eyebrow">QUICK START</div><h1>Run a paper session</h1></div>
@@ -59,23 +219,29 @@
   <h2>1 &nbsp; Get a fresh access token</h2>
   <p>After 07:00 IST on the trading day, use your <a href="https://www.indmoney.com/algo-trading" target="_blank" rel="noreferrer">INDstocks dashboard</a>. Use the daily API access token. Never enter your password, PIN or TOTP seed here. No account balance is required for this simulation.</p>
   <h2>2 &nbsp; Connect before 09:15 IST</h2>
-  <p>Press Connect INDstocks on this private desk. Leave the tab open and keep the computer awake. The tab requests a fresh observation about every 20 seconds during the session. It starts waiting before the open. If you refresh, reconnect with the same token. The journal survives a reload. Closing the tab stops monitoring. Use the local PaperSession.cmd runner from the repository if the hosted feed is unavailable. The two journals are independent. Use one per day.</p>
+  <p>Open PaperDesk.cmd on Windows, run node paper/local.mjs from the project on other systems, or use your private deployment. Choose Options and press Connect INDstocks. The standalone HTML contains research only. Leave the tab open and keep the computer awake. The tab requests a fresh observation about every 20 seconds during the session. It starts waiting before the open. If you refresh, reconnect with the same token. The journal survives a reload. Closing the tab stops monitoring. Use the local PaperSession.cmd runner from the repository if the hosted feed is unavailable. The local desk and the terminal share a journal. The hosted journal is separate. Use only one runner per day.</p>
   <h2>3 &nbsp; Watch the model decide</h2>
   <p>On Mondays and Wednesdays the model checks NIFTY quotes around 10:00 IST, using earlier completed bars from the broker. It estimates profit after costs and a win score for six option baskets. If every profit estimate is zero or negative it sits out. The desk will also skip a missed entry, stale data or failed contract checks. These scores are uncertain and cannot guarantee wins.</p>
   <h2>4 &nbsp; Inspect the result</h2>
   <p>At 10:10 the paper bot checks each selected leg, price, size and spread, then simulates one basket. It marks that position at the opposite side of the book. Five-minute checkpoints can trigger a target or stop for the next checkpoint. The time exit starts at 15:05. After 15:15, an open basket stays unresolved. A manual stop is final for that date.</p>
   <p>The paper session uses the machine-learning options model. Futures are research only. Mondays and Wednesdays match the primary research schedule. Tuesdays, Thursdays and Fridays collect observations only. A paper trade is never a broker order.</p>
+  <h2>Which model makes the decision?</h2>
+  <p>The desk runs two local statistical models per basket. Ridge regression estimates net profit after costs. Logistic regression estimates the chance of a win. The highest positive net estimate wins. Pattern matches and Strategy lab results are for comparison only. No chat model or paid AI API is used.</p>
+  <h2>Getting a second opinion</h2>
+  <p>In Journal, choose Recorded sessions or Historical options, then Save review. Inspect that file and attach it to a ChatGPT conversation for an independent review. The desk does not contact ChatGPT. An uploaded file is a snapshot. It gives the chat no access to your broker or future sessions.</p>
+  <h2>Paper and real orders</h2>
+  <p>This web desk has no order route. The default terminal runner also simulates trades. A separate supervised terminal mode can send a real, single-lot NIFTY order after explicit confirmation. See docs/LIVE.md in the project. Ending a paper session cannot cancel or close a broker order.</p>
   <h2>Privacy and limits</h2>
   <p><a href="https://github.com/jaswanth6988/AlgoBot/blob/main/docs/FNO.md" target="_blank" rel="noreferrer">Open the setup and research guide</a></p>
-  <p>Keep the desk private. The access token stays in the open tab's memory and travels over HTTPS to this app's server for read-only INDstocks requests. The app does not write it to the database. The database stores sampled market values, signals and paper outcomes. An INDstocks token may have broader privileges elsewhere. Revoke it with the broker if exposed.</p>
+  <p>Keep the desk private. The tab keeps the token in memory. The local desk uses loopback on your device. A hosted desk sends the token over HTTPS to its private worker. Both request market data over HTTPS. The app does not write it to the database. The database stores sampled market values, signals and paper outcomes. An INDstocks token may have broader privileges elsewhere. Revoke it with the broker if exposed.</p>
   <p>Last prices can be stale even when recent volume exists. The app checks recent completed bars and response time, but cannot observe exchange queue position or guarantee liquidity. A wide book can prevent entry or make an exit expensive. Review missed events and unresolved positions separately.</p>
   <button class="primary" data-tab="desk">Return to desk</button></div>
 </section>
 <footer><span>AlgoBot &nbsp;·&nbsp; Indian derivatives research</span><span>Paper only &nbsp; / &nbsp; No broker orders</span></footer>
 </main>
-<dialog id="modal"><form id="connectForm">
-<div class="between"><h2>Connect market data</h2><button type="button" id="cancel" class="text">Cancel</button></div>
-<p>Use a fresh INDstocks API token. It passes through this private server to the broker for market data and stays out of the journal.</p>
+<dialog id="modal" aria-labelledby="modalTitle"><form id="connectForm">
+<div class="between"><h2 id="modalTitle">Connect market data</h2><button type="button" id="cancel" class="text">Cancel</button></div>
+<p>Use a fresh INDstocks API token. The desk sends it to INDstocks for read-only market data. It stays out of the journal.</p>
 <label for="key">Daily access token</label><input type="password" autocomplete="off" spellcheck="false" required id="key" maxlength="8192">
 <p class="fine">Keep this tab open and awake. Only simulated trades are possible. No funds are needed.</p>
 <button class="primary" type="submit">Start paper monitoring</button>

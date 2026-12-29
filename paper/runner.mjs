@@ -8,6 +8,14 @@ import {makeServer,stateFor,describeState} from './server.mjs';
 import {clock,hh} from './core.mjs';
 
 const local='https://local.invalid';
+export function loadObserver() {
+  try {
+    return JSON.parse(readFileSync(new URL('../fno/observer.json',import.meta.url)));
+  } catch {
+    console.warn('Optional paper forecast unavailable. Original decisions still active.');
+    return null;
+  }
+}
 export function database(dir) {
   mkdirSync(dir,{recursive:true,mode:0o700});
   const db=new DatabaseSync(join(dir,'sessions.sqlite'));
@@ -15,7 +23,7 @@ export function database(dir) {
   db.exec(readFileSync(new URL('./schema.sql',import.meta.url),'utf8'));
   return {close:()=>db.close(),prepare(sql){
     const q=db.prepare(sql);
-    return {bind(...args){return {first:async()=>q.get(...args),run:async()=>({meta:q.run(...args)})}},
+    return {bind(...args){return {first:async()=>q.get(...args),all:async()=>({results:q.all(...args)}),run:async()=>({meta:q.run(...args)})}},
       all:async()=>({results:q.all()})};
   }};
 }
@@ -57,6 +65,7 @@ export async function run({dir,token,bundle,time=Date.now,sleep=wait,request=fet
         snapshot(s);
         const msg=[hh(n.minute),s.status,s.latest?.spot??'',s.decision?.action??'',
           s.closed?.net??s.holding?.mark?.net??'',s.events.at(-1)?.detail??'',
+          s.decision?.pattern?'Pattern: '+s.decision.pattern.tags.join(', '):'',
           s.decision?.comparison?'Comparison only: '+(s.decision.comparison.action||'Skip'):''].join(' ');
         if(msg!==previous)print(msg);
         previous=msg;
@@ -73,7 +82,9 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
     process.umask(0o077);
     const dir=resolve('out/fno/paper');
     const bundle=JSON.parse(readFileSync(new URL('../fno/report.json',import.meta.url)));
+    bundle.observer=loadObserver();
     bundle.extended=JSON.parse(readFileSync(new URL('../fno/extended.json',import.meta.url)));
+    bundle.patterns=JSON.parse(readFileSync(new URL('../fno/patterns.json',import.meta.url)));
     if(bundle.options.ml_pick!=='ML profit'||bundle.protocol.size!==65)throw Error('Incompatible model');
     const token=readFileSync(0,'utf8').trim();
     if(!token)throw Error('Missing credential');
