@@ -85,6 +85,44 @@
   <div class="between title"><div><h1>Strategy results</h1><div id="range" class="sub"></div></div>
     <div class="switch"><button data-kind="options" class="active" aria-pressed="true">Options</button><button data-kind="futures" aria-pressed="false">Futures</button></div></div>
   <article class="card"><h2>Model check</h2><div id="audit"></div></article>
+  <article class="card spaced" id="chartCheck">
+    <div class="between"><h2><i data-icon="scan"></i>Can chart review reach 80% wins?</h2><span class="badge">Historical replay</span></div>
+    <div id="chartIntro"></div>
+    <div class="chart-study">
+      <div>
+        <div class="between">
+          <label for="caseIndex" id="caseTitle">Masked chart</label>
+          <select id="caseIndex" aria-label="Masked chart"></select>
+        </div>
+        <div class="plot"><canvas id="casePlot" role="img"></canvas></div>
+        <div class="legend"><span>Directional NIFTY</span><span class="second">2× premium change</span></div>
+        <p class="fine">Both lines use basis points of the opening index level at 09:20. For puts the NIFTY line is inverted. Upward moves favour the proposed side.</p>
+      </div>
+      <div class="case-controls">
+        <div class="eyebrow">Your paper decision · 10:00 IST</div>
+        <h2 id="caseSetup"></h2>
+        <p id="caseSource" class="fine"></p>
+        <div class="actions">
+          <button id="caseKeep" class="primary">Keep</button>
+          <button id="caseSkip">Skip</button>
+          <button id="caseNext" class="text">Next chart <i data-icon="arrow"></i></button>
+        </div>
+        <div id="caseResult" aria-live="polite"></div>
+        <div id="caseScore" class="fine"></div>
+      </div>
+    </div>
+    <div class="between lab-controls">
+      <label for="combineScenario">₹40,000 strategy comparison</label>
+      <select id="combineScenario">
+        <option value="standard">10:10 · standard costs</option>
+        <option value="double">10:10 · 2× slippage</option>
+        <option value="late">10:15 · standard costs</option>
+        <option value="both">10:15 · 2× slippage</option>
+      </select>
+    </div>
+    <div id="combineStats" aria-live="polite"></div>
+    <details><summary>How we selected strategies and reviewed charts</summary><div id="reviewMethods"></div></details>
+  </article>
   <article class="card spaced" id="accuracy">
     <div class="between"><h2><i data-icon="target"></i>Did accuracy improve?</h2><span class="badge">Paper comparison</span></div>
     <div id="accuracyTop"></div>

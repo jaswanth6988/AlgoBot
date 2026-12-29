@@ -10,7 +10,7 @@ import {makeServer} from './server.mjs';
 const read=name=>readFileSync(new URL(name,import.meta.url),'utf8');
 function assets(){
   const bundle=JSON.parse(read('../fno/report.json'));
-  for(const name of ['latest','robustness','extended','friction','patterns','lab','walkforward','accuracy']){
+  for(const name of ['latest','robustness','extended','friction','patterns','lab','walkforward','accuracy','chart_check']){
     bundle[name]=JSON.parse(read('../fno/'+name+'.json'));
   }
   bundle.observer=loadObserver();

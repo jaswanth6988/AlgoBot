@@ -26,6 +26,8 @@ A separate supervised terminal command can submit **one real NSE NIFTY long opti
 
 Ridge regression estimates net rupees and logistic regression scores wins. A nearest-neighbour comparison describes similar mornings. All inference is local to the application, with no GPT or external AI service.
 
+**Research → Options → Can chart review reach 80% wins?** Try 112 shuffled charts and compare your choices with a one-time ChatGPT review. Combining three previously profitable methods won 58 of 112 simulated trades. Chart review kept 27 winners in 51 trades and reduced total net by ₹22,726.78. The three methods were chosen with hindsight. [See the selection test, costs and limitations](docs/CHART-CHECK.md).
+
 **Research → Options → Did accuracy improve?** compares 96 probability models and 576 filters. The selected model predicted 50 of 90 historical outcomes correctly but missed 40 of 42 winners. Its filter lost ₹4,155.89. The paper journal now compares forecasts on the first 100 new eligible single-option trades without affecting orders. [See the accuracy study and ₹40,000 replay](docs/ACCURACY.md).
 
 **Research → Options → AI and pattern tests** compares 28 approaches over 11 quarters. V-shaped reversals did best in this simulation. Moving the midpoint five minutes in either direction erased the gain. The added tree models lost money. [Review the assumptions, comparisons and limitations](docs/WALKFORWARD.md).

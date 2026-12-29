@@ -218,6 +218,7 @@ function scheduleDraw(){
     frame=null;
     if(tab==='desk'&&series.length)drawChart();
     if(tab==='patterns'&&report)drawPath();
+    if(tab==='research'&&report&&kind==='options')drawCase();
   });
 }
 // The chart window clips a full-history curve. Neither its baseline nor its high-water mark resets.
@@ -443,6 +444,80 @@ function hitBars(rows){
   }).join('');
 }
 
+// Historical practice only. Local picks are forgotten on refresh and never enter the paper engine.
+const chartPicks=new Map();
+const chartSources=['V reversal','Reverse squeeze','Ridge regression'];
+const chartTitles={'Fade · Squeeze break':chartSources[1],'V turn':chartSources[0],'Ridge · base':chartSources[2]};
+const reasons={
+  drive:'Sustained movement in the proposed direction',
+  turn:'Recovery with support from the premium',
+  retest:'The pullback held and the move resumed',
+  adverse:'Movement against the proposed side',
+  chop:'No clear direction',
+  fading:'Weak follow-through or a fading premium',
+  spike:'A single jump without enough confirmation',
+  missing:'Missing premium history'
+};
+
+function drawCase(){
+  const item=report.chart_check.charts[Number($('caseIndex').value)];
+  if(!item)return;
+  const points=item.spot.map((v,i)=>[time(560+i*5),v,item.premium?.[i]]);
+  $('casePlot').setAttribute('aria-label','Directional NIFTY and scaled option premium from 09:20 to 10:00. '+
+    points.map(([t,s,p])=>t+' · '+s+' / '+(p??'unavailable')).join(', '));
+  plot($('casePlot'),points,{tone:'green',compare:!!item.premium,label:x=>x});
+}
+
+function showCase(){
+  const charts=report.chart_check.charts,i=Number($('caseIndex').value),c=charts[i];
+  const done=chartPicks.has(i);
+  $('caseSetup').textContent=c.side+' · '+c.days+' day'+(c.days===1?'':'s')+' to expiry';
+  $('caseSource').textContent=c.sources.map(k=>chartSources[k]).join(' + ');
+  $('caseKeep').disabled=$('caseSkip').disabled=done;
+  $('caseResult').innerHTML=done?
+    row(date(c.day),chartPicks.get(i)?'You kept it':'You skipped it')+
+    '<div class="row"><span>Trade after costs</span><b>'+cash(c.net,2)+'</b></div>'+
+    intro('<b>ChatGPT · '+(c.keep?'Keep':'Skip')+'</b><br>'+clean(reasons[c.reason])+'.'):
+    intro('Choose to reveal the date, the 10:10 simulated trade and the recorded ChatGPT review. The decision is final until you reload the page.');
+  const taken=[...chartPicks].filter(([,keep])=>keep).map(([j])=>charts[j].net).filter(Number.isFinite);
+  $('caseScore').innerHTML=chartPicks.size+' / '+charts.length+' reviewed · '+taken.filter(v=>v>0).length+
+    ' wins in '+taken.length+' kept · '+cash(taken.reduce((a,v)=>a+v,0),2);
+  scheduleDraw();
+}
+
+function showCombined(){
+  const d=report.chart_check,key=$('combineScenario').value;
+  $('combineStats').innerHTML=table(['Method','Wins / closed','Win rate','No trade','Net','Max drawdown','Worst day'],
+    Object.entries(d.results).map(([method,scenarios])=>{
+      const s=scenarios[key],line=[clean(chartTitles[method]||method),s.wins+' / '+s.closed,rate(s.closed?s.wins/s.closed:null),
+        d.days-s.closed,cash(s.net,2),rate(s.drawdown),cash(s.worst,2)];
+      line.hot=method==='Chart review';return line;
+    }))+
+    intro('Combined keeps any signal unless another strategy disagrees. Chart review adds the recorded decisions. Two agree requires at least two matching signals. Prior profits selects up to three methods using only earlier quarters. All rows use weekdays unless marked Mon/Wed. The chart exercise above always uses standard costs.');
+}
+
+function showChartCheck(){
+  const d=report.chart_check,base=d.results.Combined.standard,review=d.results['Chart review'].standard;
+  const t=d.thinning,desk=d.desk;
+  $('chartIntro').innerHTML=intro('Three strategies chosen after seeing past profits · '+d.days+' weekdays from '+
+    date(d.start)+' to '+date(d.end)+'. A one-time ChatGPT review used shuffled morning charts with outcomes hidden. No strategy reached 80%.')+
+    '<div class="facts">'+fact('Combined wins',base.wins+' / '+base.closed+' · '+rate(base.wins/base.closed))+
+    fact('After review',review.wins+' / '+review.closed+' · '+rate(review.wins/review.closed))+
+    fact('Change in net',cash(review.net-base.net,2))+fact('Drawdown after review',rate(review.drawdown))+'</div>'+
+    intro('Standard fills. The review skipped '+(base.closed-review.closed)+' trades including '+(base.wins-review.wins)+
+    ' winners. The dates were used in earlier research. These results do not change the trading rule.');
+  if(!$('caseIndex').options.length)fillSelect($('caseIndex'),d.charts.map((c,i)=>[String(i),'Chart '+(i+1)+' / '+d.charts.length]));
+  showCase();
+  showCombined();
+  $('reviewMethods').innerHTML=intro('The fixed trio combines the V reversal, reverse squeeze and ridge regression. '+
+    d.conflicts+' conflicting proposals were skipped. Each of the remaining '+d.charts.length+' charts ended at 10:00. The review looked for continued momentum, a recovery or a retest supported by the option premium. It could only keep or skip the proposed trade. This was a single subjective exercise. No ChatGPT service runs in the bot.')+
+    intro('Of '+num(t.draws)+' random subsets of '+review.closed+' closed trades, '+rate(t.as_profitable)+' earned at least as much as the review and '+
+    rate(t.as_small_dd)+' had a drawdown as small or smaller. These comparisons reuse the same fills. The separate paper model’s highest win score for a call or put with positive estimated net was '+
+    rate(desk.max_score)+' across '+desk.days+' Monday and Wednesday sessions.')+
+    intro('Prior profits ranks the 26 non-control methods by net at double slippage since January 2024. Each needed 20 earlier closed trades and a positive total under both cost assumptions.')+
+    table(['Quarter','History through','Prior profit leaders'],d.picks.map(q=>[clean(q.period),date(q.through),clean(q.names.map(n=>chartTitles[n]||n).join(' · '))]));
+}
+
 function showAccuracy(){
   const d=report.accuracy;
   const [orig,fixed]=d.evaluated.map(r=>r.forecast);
@@ -604,8 +679,8 @@ function showLab(){
 
 function research(){
   const m=model(),stats=topline(m),o=kind==='options',key=$('sample').value;
-  $('accuracy').hidden=$('experiments').hidden=$('lab').hidden=$('costPanel').hidden=!o;
-  if(o){showCosts();showLab();showExperiments();showAccuracy()}
+  $('chartCheck').hidden=$('accuracy').hidden=$('experiments').hidden=$('lab').hidden=$('costPanel').hidden=!o;
+  if(o){showCosts();showLab();showExperiments();showAccuracy();showChartCheck()}
   $('range').textContent='Model check  ·  '+date(m.test_start)+' – '+date(o?report.latest.end:m.test_end);
   $('audit').innerHTML='<div class="facts">'+fact('Win rate',rate(stats.win_rate))+fact('Win interval',stats.interval.map(rate).join(' – '))+
     fact('Net',cash(stats.net))+fact('Worst trade',cash(stats.worst))+fact('Profit factor',num(stats.profit_factor,3))+'</div>'+
@@ -815,6 +890,20 @@ document.addEventListener('click',e=>{
 $('patternFilter').onchange=patternDays;
 $('scanDay').onchange=showScan;
 $('cost').onchange=showCosts;
+$('combineScenario').onchange=showCombined;
+$('caseIndex').onchange=showCase;
+for(const id of ['caseKeep','caseSkip'])$(id).onclick=()=>{
+  const i=Number($('caseIndex').value);
+  if(!chartPicks.has(i))chartPicks.set(i,id==='caseKeep');
+  showCase();
+};
+$('caseNext').onclick=()=>{
+  const el=$('caseIndex'),count=el.options.length;
+  let step=1;
+  while(step<count&&chartPicks.has((el.selectedIndex+step)%count))step++;
+  el.selectedIndex=(el.selectedIndex+(step===count?1:step))%count;
+  showCase();
+};
 $('accuracyScenario').onchange=showScreens;
 $('refreshTrial').onclick=showForwardTrial;
 $('labFamily').onchange=showLab;
