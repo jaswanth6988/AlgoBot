@@ -26,6 +26,8 @@ A separate supervised terminal command can submit **one real NSE NIFTY long opti
 
 Ridge regression estimates net rupees and logistic regression scores wins. A nearest-neighbour comparison describes similar mornings. All inference is local to the application, with no GPT or external AI service.
 
+**Research → Options → Did accuracy improve?** compares 96 probability models and 576 filters. The selected model predicted 50 of 90 historical outcomes correctly but missed 40 of 42 winners. Its filter lost ₹4,155.89. The paper journal now compares forecasts on the first 100 new eligible single-option trades without affecting orders. [See the accuracy study and ₹40,000 replay](docs/ACCURACY.md).
+
 **Research → Options → AI and pattern tests** compares 28 approaches over 11 quarters. V-shaped reversals did best in this simulation. Moving the midpoint five minutes in either direction erased the gain. The added tree models lost money. [Review the assumptions, comparisons and limitations](docs/WALKFORWARD.md).
 
 **Journal → Save review** builds a local JSON file for an optional second opinion in ChatGPT. Choose **Recorded sessions** for up to 30 recent paper sessions, or **Historical options** for all 126 simulation dates. Check the file before attaching it to a chat. Saving it sends nothing. Keep broker tokens, account details and databases private. [See the review format and an example request](docs/WALKFORWARD.md#reviewing-a-paper-journal-in-chatgpt).

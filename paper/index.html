@@ -85,6 +85,25 @@
   <div class="between title"><div><h1>Strategy results</h1><div id="range" class="sub"></div></div>
     <div class="switch"><button data-kind="options" class="active" aria-pressed="true">Options</button><button data-kind="futures" aria-pressed="false">Futures</button></div></div>
   <article class="card"><h2>Model check</h2><div id="audit"></div></article>
+  <article class="card spaced" id="accuracy">
+    <div class="between"><h2><i data-icon="target"></i>Did accuracy improve?</h2><span class="badge">Paper comparison</span></div>
+    <div id="accuracyTop"></div>
+    <div id="hitRates"></div>
+    <div id="accuracyNote"></div>
+    <details><summary>Compare all four forecasts</summary><div id="forecastStats"></div></details>
+    <div class="between lab-controls">
+      <label for="accuracyScenario">₹40,000 account replay</label>
+      <select id="accuracyScenario">
+        <option value="normal">10:10 entry · standard costs</option>
+        <option value="stress">10:10 entry · 2× slippage</option>
+        <option value="late">10:15 entry · standard costs</option>
+        <option value="both">10:15 entry · 2× slippage</option>
+      </select>
+    </div>
+    <div id="screenStats" aria-live="polite"></div>
+    <details><summary>How the trials were selected</summary><div id="selectionStats"></div></details>
+    <details><summary>Inspect the 90 original trades</summary><div id="tradeAudit"></div></details>
+  </article>
   <article class="card spaced" id="experiments">
     <div class="between"><h2><i data-icon="layers"></i>AI and pattern tests</h2><span class="badge">Research only</span></div>
     <p id="experimentNote" class="fine"></p>
@@ -147,6 +166,12 @@
       <p class="fine">Suggested request</p>
       <blockquote>Compare the model’s win scores with actual wins. Check losses by pattern, drawdown, costs and dependence on a few big trades. Separate unresolved trades. Propose one paper experiment and explain how to test it on unseen dates.</blockquote>
     </details>
+  </article>
+  <article class="card spaced" id="forwardTrial" hidden>
+    <div class="between"><h2><i data-icon="target"></i>Forward accuracy check</h2>
+      <button id="refreshTrial" class="text">Refresh</button></div>
+    <div id="forwardStats" aria-live="polite"></div>
+    <p class="fine">The desk saves both win forecasts before entry. This comparison uses the first 100 paired, closed paper calls and puts after 30 September 2026 in this journal, including older sessions outside the 30 shown below. The second forecast cannot change a trade. The historical comparison is in Research.</p>
   </article>
   <article id="journalList" class="card spaced"></article>
 </section>

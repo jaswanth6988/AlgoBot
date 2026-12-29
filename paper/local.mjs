@@ -4,15 +4,16 @@ import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {resolve,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {execFile} from 'node:child_process';
-import {database} from './runner.mjs';
+import {database,loadObserver} from './runner.mjs';
 import {makeServer} from './server.mjs';
 
 const read=name=>readFileSync(new URL(name,import.meta.url),'utf8');
 function assets(){
   const bundle=JSON.parse(read('../fno/report.json'));
-  for(const name of ['latest','robustness','extended','friction','patterns','lab','walkforward']){
+  for(const name of ['latest','robustness','extended','friction','patterns','lab','walkforward','accuracy']){
     bundle[name]=JSON.parse(read('../fno/'+name+'.json'));
   }
+  bundle.observer=loadObserver();
   if(bundle.options.ml_pick!=='ML profit'||bundle.protocol.size!==65)throw Error('Incompatible model');
   return {bundle,resources:{page:read('index.html'),css:read('desk.css'),client:read('review.js')+'\n'+read('desk.js')}};
 }

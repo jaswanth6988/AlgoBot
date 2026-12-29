@@ -22,6 +22,8 @@ function reviewPacket(source, rows, archive) {
     const moves=scan?.moves;
     const path=Array.isArray(moves)&&moves.length===9&&moves[0]===0&&Array.from(moves).every(Number.isFinite);
     return {day:s.day,status,choice,estimated_net:round(score?.ev),win_score:round(score?.p,5),
+      ...(recorded&&closed&&decision?.observation?.version==='chain-boost-v1'?
+        {chain_boost_score:round(decision.observation.p,6)}:{}),
       path_bp:path?moves.map(v=>round(v)):null,
       patterns:Array.isArray(scan?.tags)?scan.tags.filter(t=>typeof t==='string'&&Object.hasOwn(archive.rules,t)):[],
       match_mean_2x:round(scan?.mean),match_count:round(scan?.support,0),

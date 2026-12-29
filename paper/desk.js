@@ -431,6 +431,73 @@ function comparison(data,pick){
     const a=[clean(k),v.closed,v.wins,rate(v.win_rate),cash(v.net),cash(v.stress),money(v.drawdown),v.unresolved];a.hot=k===pick;return a;
   }));
 }
+function hitBars(rows){
+  return rows.map(([label,hits,count])=>{
+    const pct=hits/count;
+    return '<div class="hit-row"><span>'+clean(label)+'</span>'+
+      '<svg viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true">'+
+      '<rect width="100" height="6" rx="1" fill="var(--raised)"/>'+
+      '<rect width="'+100*pct+'" height="6" rx="1" fill="currentColor"/>'+
+      '<path stroke="var(--dim)" stroke-width=".4" d="M50 0v6"/></svg>'+
+      '<span>'+hits+' / '+count+'</span><b>'+rate(pct)+'</b></div>';
+  }).join('');
+}
+
+function showAccuracy(){
+  const d=report.accuracy;
+  const [orig,fixed]=d.evaluated.map(r=>r.forecast);
+  const selection=d.selection;
+  $('accuracyTop').innerHTML=intro('We tested '+d.models+' probability models and '+d.trials+' filters. These forecasts cover the same '+orig.n+
+    ' closed single-option trades on Mondays and Wednesdays from '+date(d.start)+' to '+date(d.end)+'. A score of 50% or higher predicts a win.');
+  $('hitRates').innerHTML=hitBars([['Original model',orig.correct,orig.n],['Gradient boost',fixed.correct,fixed.n],['Always predict loss',orig.n-orig.wins,orig.n]]);
+  const pp=v=>(v>0?'+':'')+num(100*v,1);
+  $('accuracyNote').innerHTML=intro('Gradient boost predicted a win only '+fixed.called_win+' times. It missed '+fixed.missed_wins+' of the '+fixed.wins+
+    ' winners. Its accuracy changed by '+pp(fixed.accuracy-orig.accuracy)+' percentage points. The paired 95% range runs from '+
+    d.paired.accuracy.map(pp).join(' to ')+' points and includes zero. The trading rule is unchanged.');
+  $('forecastStats').innerHTML=table(['Method','Correct','Predicted wins','Wins caught','Mean score','Brier score'],
+    d.evaluated.map(({name,forecast:f})=>[name==='Fixed'?'Gradient boost':name,rate(f.accuracy),f.called_win,f.true_wins+' / '+f.wins,rate(f.mean),num(f.brier,4)]))+
+    intro('Lower Brier scores mean smaller probability errors. Gradient boosting uses option chain features. Average gives equal weight to all models. Quarterly reselects and retrains with earlier dates only. All four predict the same trades before any filtering.');
+  $('selectionStats').innerHTML=intro('Six quarters from January 2024 through June 2025 were scored using only earlier training dates. '+
+    selection.choice.eligible+' of '+d.trials+' filters met the activity minimum. They made '+selection.choice.distinct+
+    ' distinct sequences of trades across the selection period. Each filter had to retain at least 30 trades and half the original count under each execution assumption.')+
+    intro('The probability comparison selected the lowest Brier score. Separately, filters ranked by the lowest 95% Wilson win-rate bound across four execution assumptions. Both selected gradient boosting on option chain features. The filter used a '+rate(selection.choice.threshold)+
+    ' minimum score. Its earlier net was '+cash(selection.filtered.normal.net,2)+'. The later dates have been studied before, so this is exploratory.')+
+    table(['Forecast','Features','History','Earlier accuracy','Earlier Brier'],selection.grid.map(g=>[clean(g.method),clean(g.features),clean(g.history),rate(g.accuracy),num(g.brier,5)]));
+  $('tradeAudit').innerHTML=intro('Original entries at 10:10 with standard costs. The fixed filter can only skip the original model’s choice. It cannot open a different position.')+
+    table(['Date','Side','Original score','Boosted score','Fixed filter','Original net'],d.journal.map(r=>[date(r.day),clean(r.side),rate(r.original),rate(r.fixed),r.kept?'Keep':'Skip',cash(r.net,2)]));
+  showScreens();
+}
+
+function showScreens(){
+  const d=report.accuracy,key=$('accuracyScenario').value;
+  const [orig,fixed]=d.evaluated.map(r=>r.fills[key]);
+  const delta=fixed.net-orig.net;
+  $('screenStats').innerHTML=table(['Filter','Wins / closed','Trade win rate','Net','Ending cash','Max drawdown','Worst day'],
+    d.evaluated.map(({name,fills})=>{
+      const a=fills[key];
+      const line=[name==='Original'?'No filter':name==='Fixed'?'Gradient boost':name,a.wins+' / '+a.closed,rate(a.rate),cash(a.net,2),money(a.net+d.cash,2),rate(a.dd_rate),cash(a.worst,2)];
+      line.hot=name==='Original';return line;
+    }))+
+    intro('The gradient boost filter used a '+rate(d.selection.choice.threshold)+' minimum win score. Its net difference from the original was '+cash(delta,2)+
+      '. Win rate counts only trades taken. Drawdown measures the largest decline from a prior closing balance. Each replay checks the ₹25,000 premium cap and available cash with a ₹250 reserve.');
+}
+
+let trialBusy=false;
+async function showForwardTrial(){
+  if(snapshot||trialBusy||$('forwardTrial').hidden)return;
+  trialBusy=true;
+  $('refreshTrial').disabled=true;
+  try{
+    const d=await api('trial');
+    $('forwardStats').innerHTML=d.n?intro(d.n+' / 100 paired trades · '+date(d.start)+' – '+date(d.end)+' · '+d.missing+' without a matched forecast')+
+      hitBars([['Original model',d.originalCorrect,d.n],['Gradient boost',d.trialCorrect,d.n],['Always predict loss',d.n-d.wins,d.n]])+
+      intro('Mean squared probability error (lower is better) · Original '+num(d.originalBrier,4)+' · Gradient boost '+num(d.trialBrier,4)):
+      intro('No paired results yet. '+d.missing+' closed trades lacked a matching forecast.');
+  }catch{
+    $('forwardStats').innerHTML=intro('Comparison unavailable. The paper session runs independently.');
+  }finally{trialBusy=false;$('refreshTrial').disabled=false}
+}
+
 function showExperiments(){
   const study=report.walkforward,menu=$('strategy');
   if(!menu.options.length){
@@ -537,8 +604,8 @@ function showLab(){
 
 function research(){
   const m=model(),stats=topline(m),o=kind==='options',key=$('sample').value;
-  $('experiments').hidden=$('lab').hidden=$('costPanel').hidden=!o;
-  if(o){showCosts();showLab();showExperiments()}
+  $('accuracy').hidden=$('experiments').hidden=$('lab').hidden=$('costPanel').hidden=!o;
+  if(o){showCosts();showLab();showExperiments();showAccuracy()}
   $('range').textContent='Model check  ·  '+date(m.test_start)+' – '+date(o?report.latest.end:m.test_end);
   $('audit').innerHTML='<div class="facts">'+fact('Win rate',rate(stats.win_rate))+fact('Win interval',stats.interval.map(rate).join(' – '))+
     fact('Net',cash(stats.net))+fact('Worst trade',cash(stats.worst))+fact('Profit factor',num(stats.profit_factor,3))+'</div>'+
@@ -582,7 +649,7 @@ function journalRows(k){
   return ledger(report[k]).filter(r=>(!basket||basket===r.action)&&
     (result==='all'||result==='win'&&r.net>0||result==='loss'&&r.net<0||result==='skip'&&r.status==='SKIP'));
 }
-function showJournal(){
+function showJournal(refresh=true){
   const k=$('journalType').value;
   $('basket').hidden=$('outcome').hidden=k==='current';
   if(k!=='current'){
@@ -592,6 +659,8 @@ function showJournal(){
   const rows=journalRows(k);
   $('journalCount').textContent=rows.length+' '+(k==='current'?'recorded sessions':'historical decisions');
   $('export').disabled=!rows.length;
+  $('forwardTrial').hidden=k!=='current'||!!snapshot;
+  if(refresh)showForwardTrial();
   $('review').hidden=k==='futures';
   if(k!=='futures'){
     const packet=journalReview(k),s=packet.summary;
@@ -614,6 +683,7 @@ function showJournal(){
     const legs=s.closed?.entry||s.holding?.legs||[];
     return '<details '+(!i?'open':'')+'><summary>'+date(s.day)+'  ·  '+clean(s.status)+'  ·  '+cash(s.closed?.net,2)+'</summary>'+
       intro('Observations '+num(s.steps)+' · Expiry '+clean(s.expiry)+' · Model choice '+clean(s.decision?.action))+
+      (s.closed&&Number.isFinite(s.decision?.observation?.p)?intro('Before entry · Original '+rate(s.decision.scores[s.decision.action].p)+' · Gradient boost '+rate(s.decision.observation.p)):'')+
       (s.decision?.pattern?intro('Pattern check · '+scanDescription(s.decision.pattern)):'')+
       (s.decision?.comparison?intro('Longer training history · comparison only · '+clean(s.decision.comparison.action||'No trade')):'')+
       (legs.length?table(['Contract','Strike','Side','Entry','Exit'],legs.map((l,j)=>[clean(l.id),l.k,l.side.toUpperCase()+' '+(l.sign>0?'buy':'sell'),money(l.price,2),money(s.closed?.exit[j]?.price,2)])):'')+
@@ -631,7 +701,7 @@ function saveJSON(k,contents){
 }
 function update(s){
   current=s;records=[s,...records.filter(r=>r.day!==s.day)].slice(0,30);
-  if(tab==='journal')showJournal();
+  if(tab==='journal')showJournal(!active(s));
 }
 async function loadSessions(){
   if(snapshot)return;
@@ -745,6 +815,8 @@ document.addEventListener('click',e=>{
 $('patternFilter').onchange=patternDays;
 $('scanDay').onchange=showScan;
 $('cost').onchange=showCosts;
+$('accuracyScenario').onchange=showScreens;
+$('refreshTrial').onclick=showForwardTrial;
 $('labFamily').onchange=showLab;
 $('strategy').onchange=()=>{showStrategy();compareStrategies()};
 $('strategyGroup').onchange=$('strategyDays').onchange=compareStrategies;

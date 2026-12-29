@@ -1,6 +1,7 @@
 // Compare independent JS inference and accounting with Python, using the same archive inputs.
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import {observerScore} from './observer.mjs';
 import {predict,choose,settle,baskets,SIZE,TARGET,LOSS,END} from './core.mjs';
 
 const data=JSON.parse(fs.readFileSync(process.argv[2]||'out/fno/prepared.json'));
@@ -49,4 +50,16 @@ for(const t of report.ml_journal){
 assert.equal(trades,report.holdout['ML profit'].closed);
 assert.equal(trades-exclusions,report.capped.stats.closed);
 assert(Math.abs(net-report.capped.stats.net)<.011);
-console.log({inputs,trades,exclusions,net:net.toFixed(2)});
+const observer=JSON.parse(fs.readFileSync(new URL('../fno/observer.json',import.meta.url)));
+const {journal}=JSON.parse(fs.readFileSync(new URL('../fno/accuracy.json',import.meta.url)));
+let forecasts=0;
+for(const t of journal){
+  if(t.day>data.options.at(-1).day)continue;
+  const row=data.options.find(q=>q.day===t.day);
+  assert(row?.x,t.day);
+  const score=observerScore(observer,t.side,row.x);
+  assert(Number.isFinite(score)&&Math.abs(score-t.fixed)<5.01e-9,t.day);
+  forecasts++;
+}
+assert(forecasts>0);
+console.log({inputs,trades,exclusions,net:net.toFixed(2),forecasts});

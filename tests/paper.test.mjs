@@ -306,3 +306,36 @@ test('malformed top-of-book and candle data cannot authorize a fill',async()=>{
   const updated=advance(plan,quotes(),clock(ms(600)+20000),model);
   assert.equal(updated.samples.length,1);
 });
+
+test('paper comparison is saved before entry and cannot alter a plan, fill or exit',async()=>{
+  const observer=JSON.parse(fs.readFileSync(new URL('../fno/observer.json',import.meta.url)));
+  const simulate=async bundle=>{
+    const DB=database();
+    let t=600;
+    const site=makeServer(bundle,resources,broker(()=>ms(t),()=>t>=615?155:120),()=>ms(t));
+    let state;
+    for(t of [600,610,615,620]){
+      const response=await site.fetch(request('/tick','POST'),{DB});
+      assert.equal(response.status,200);
+      state=(await response.json()).state;
+      if(t===600){
+        assert.equal(state.status,'PLANNED');
+        assert.equal(state.closed,null);
+        const stored=(await stateFor(DB,day)).state;
+        assert.deepEqual(stored.decision.observation,state.decision.observation);
+      }
+    }
+    DB.db.close();
+    return state;
+  };
+  const base=await simulate(assets), compared=await simulate({...assets,observer});
+  assert.equal(compared.decision.observation.version,'chain-boost-v1');
+  assert(Number.isFinite(compared.decision.observation.p));
+  delete compared.decision.observation;
+  assert.deepEqual(compared,base);
+  const broken=structuredClone(observer);
+  broken.sides.Call.trees=null;
+  assert.deepEqual(await simulate({...assets,observer:broken}),base);
+  const failure=advance(fresh(day),quotes(),now(600),{...model,observe:()=>{throw Error('missing')}});
+  assert.deepEqual(failure,advance(fresh(day),quotes(),now(600),model));
+});

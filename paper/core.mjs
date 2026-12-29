@@ -138,6 +138,13 @@ function advance(prior,packet,now,model){
     if(!action){s.status='SKIPPED';note(s,t,'No trade','All estimated profits are non-positive');return s}
     s.decision.legs=makeLegs(s,packet);
     s.status='PLANNED';
+    // The paper server can record a second forecast only after the decision and legs are fixed.
+    if(model.observe){
+      try{
+        const observation=model.observe(s.day,action,[...f.x]);
+        if(observation)s.decision.observation=observation;
+      }catch{} // An unavailable comparison must never prevent a paper session.
+    }
     note(s,t,'Plan',action+' · ATM '+f.strike+' · next entry check 10:10');
     return s;
   }
