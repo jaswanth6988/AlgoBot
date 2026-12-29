@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark"><title>AlgoBot | NIFTY paper desk</title>
+<link rel="stylesheet" href="/desk.css"><script src="/desk.js" defer></script>
+</head>
+<body>
+<header><div class="wrap nav">
+  <div class="brand"><svg width="38" height="36" viewBox="0 0 40 36" fill="none" aria-hidden="true"><path d="M3 28 15 6l10 20h11L26 8 14 29H3" stroke="currentColor" stroke-linejoin="round" stroke-width="3.3"/></svg>AlgoBot</div>
+  <nav aria-label="Sections"><button data-tab="desk" class="active">Paper desk</button><button data-tab="research">Research</button><button data-tab="journal">Journal</button><button data-tab="guide">Setup</button></nav>
+  <div class="clock"><span id="clock"></span> IST</div>
+</div></header>
+<main class="wrap">
+<div id="notice" role="status" hidden></div>
+<section id="desk" class="tab">
+  <div class="between title"><div><div class="eyebrow"><span class="dot"></span> NSE &nbsp; / &nbsp; INDEX OPTIONS &nbsp; / &nbsp; PAPER ONLY</div>
+    <h1>NIFTY 50</h1><div id="today" class="sub"></div></div>
+    <div class="actions"><button class="muted" id="openSetup">How it works</button><button id="start" class="primary">Connect INDstocks</button><button id="stop" class="danger" hidden>End session</button></div>
+  </div>
+  <div class="split">
+    <div class="card">
+      <div class="between"><h2 id="chartTitle">Historical paper P&amp;L</h2><div id="chartTabs" class="switch"><button data-kind="options" class="active">Options</button><button data-kind="futures">Futures</button></div></div>
+      <div class="big" id="equity"></div><div class="sub" id="chartInfo"></div>
+      <div class="plot"><canvas id="chart" aria-label="Cumulative net profit or observed spot index" role="img"></canvas><output id="hover" hidden></output></div>
+      <div class="facts" id="summary"></div><p class="fine" id="caution"></p>
+    </div>
+    <div class="card monitor">
+      <div class="between"><h2>Session monitor</h2><span id="status" class="chip">Offline</span></div>
+      <div id="live"></div>
+      <div id="events"></div>
+      <p class="fine" id="keep">The desk can only poll while this tab stays open and awake. No real orders.</p>
+    </div>
+  </div>
+  <div class="split lower">
+    <div class="card"><div class="between"><h2 id="logTitle">Latest historical decisions</h2><button class="text" data-tab="journal">Full journal</button></div><div id="log"></div></div>
+    <div class="card"><h2>Risk controls</h2><div id="risk"></div><p class="fine">Thresholds trigger a later exit check. Gaps and insufficient liquidity can increase losses.</p></div>
+  </div>
+</section>
+<section id="research" class="tab" hidden>
+  <div class="between title"><div><div class="eyebrow">RESEARCH &nbsp; / &nbsp; HELD-OUT SESSIONS</div><h1>Strategy results</h1><div id="range" class="sub"></div></div>
+    <div class="switch"><button data-kind="options" class="active">Options</button><button data-kind="futures">Futures</button></div></div>
+  <div class="card"><h2>Model check</h2><div id="audit"></div></div>
+  <div class="card spaced"><div class="between"><h2>Strategy comparison</h2><select id="sample" aria-label="Evaluation period"><option value="holdout">Unseen dates</option><option value="validation">Selection dates</option><option value="other_weekdays">Other weekdays</option></select></div>
+  <div id="comparison"></div></div>
+  <div class="card spaced"><h2>Quarterly breakdown</h2><div id="quarters"></div></div>
+  <div class="card spaced" id="robust"></div>
+  <div class="card spaced" id="sensitivity"></div>
+  <div class="card spaced"><h2>What was tested</h2><div id="method" class="copy"></div></div>
+</section>
+<section id="journal" class="tab" hidden>
+  <div class="title between"><div><div class="eyebrow">AUDIT TRAIL</div><h1>Decision journal</h1></div>
+  <div class="actions"><select id="journalType" aria-label="Journal source"><option value="current">Recorded sessions</option><option value="options">Historical options</option><option value="futures">Historical futures</option></select><button id="export">Export JSON</button></div></div>
+  <div id="journalList" class="card"></div>
+</section>
+<section class="tab" id="guide" hidden>
+  <div class="title"><div class="eyebrow">QUICK START</div><h1>Run a paper session</h1></div>
+  <div class="card copy">
+  <h2>1 &nbsp; Get a fresh access token</h2>
+  <p>After 07:00 IST on the trading day, use your <a href="https://www.indmoney.com/algo-trading" target="_blank" rel="noreferrer">INDstocks dashboard</a>. Use the daily API access token. Never enter your password, PIN or TOTP seed here. No account balance is required for this simulation.</p>
+  <h2>2 &nbsp; Connect before 09:15 IST</h2>
+  <p>Press Connect INDstocks on this private desk. Leave the tab open and keep the computer awake. The tab requests a fresh observation about every 20 seconds during the session. It starts waiting before the open. If you refresh, reconnect with the same token. The journal survives a reload. Closing the tab stops monitoring. Use the local PaperSession.cmd runner from the repository if the hosted feed is unavailable. The two journals are independent. Use one per day.</p>
+  <h2>3 &nbsp; Watch the model decide</h2>
+  <p>On Mondays and Wednesdays the model checks NIFTY quotes around 10:00 IST, using earlier completed bars from the broker. It estimates profit after costs and a win score for six option baskets. If every profit estimate is zero or negative it sits out. The desk will also skip a missed entry, stale data or failed contract checks. These scores are uncertain and cannot guarantee wins.</p>
+  <h2>4 &nbsp; Inspect the result</h2>
+  <p>At 10:10 the paper bot checks each selected leg, price, size and spread, then simulates one basket. It marks that position at the opposite side of the book. Five-minute checkpoints can trigger a target or stop for the next checkpoint. The time exit starts at 15:05. After 15:15, an open basket stays unresolved. A manual stop is final for that date.</p>
+  <p>The paper session uses the machine-learning options model. Futures are research only. Mondays and Wednesdays match the primary research schedule. Tuesdays, Thursdays and Fridays collect observations only. A paper trade is never a broker order.</p>
+  <h2>Privacy and limits</h2>
+  <p><a href="https://github.com/jaswanth6988/AlgoBot/blob/main/docs/FNO.md" target="_blank" rel="noreferrer">Open the setup and research guide</a></p>
+  <p>Keep the desk private. The access token stays in the open tab's memory and travels over HTTPS to this app's server for read-only INDstocks requests. The app does not write it to the database. The database stores sampled market values, signals and paper outcomes. An INDstocks token may have broader privileges elsewhere. Revoke it with the broker if exposed.</p>
+  <p>Last prices can be stale even when recent volume exists. The app checks recent completed bars and response time, but cannot observe exchange queue position or guarantee liquidity. A wide book can prevent entry or make an exit expensive. Review missed events and unresolved positions separately.</p>
+  <button class="primary" data-tab="desk">Return to desk</button></div>
+</section>
+<footer><span>AlgoBot &nbsp;·&nbsp; Indian derivatives research</span><span>Paper only &nbsp; / &nbsp; No broker orders</span></footer>
+</main>
+<dialog id="modal"><form id="connectForm">
+<div class="between"><h2>Connect market data</h2><button type="button" id="cancel" class="text">Cancel</button></div>
+<p>Use a fresh INDstocks API token. It passes through this private server to the broker for market data and stays out of the journal.</p>
+<label for="key">Daily access token</label><input type="password" autocomplete="off" spellcheck="false" required id="key" maxlength="8192">
+<p class="fine">Keep this tab open and awake. Only simulated trades are possible. No funds are needed.</p>
+<button class="primary" type="submit">Start paper monitoring</button>
+</form></dialog>
+</body></html>

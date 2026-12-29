@@ -1,4 +1,12 @@
-# AlgoBot Desktop · v3
+# AlgoBot · NIFTY F&O paper desk
+
+**v4** adds a private web application, a local Windows runner, trained NIFTY index options and futures models, a paper journal and reproducible historical tests. No real orders can be submitted. [Open the setup, results and data guide](docs/FNO.md).
+
+The capped options test closed 96 paper baskets with 43 wins. Estimated net was ₹2,461, falling to a loss of ₹4,164 with doubled slippage. Worst drawdown was ₹24,424. The futures model lost money. Use this build only to observe execution and measure out-of-sample performance.
+
+**Local paper session on Windows** — [download the full ZIP](https://github.com/jaswanth6988/AlgoBot/archive/refs/heads/main.zip), extract it, install Python 3.11+ and Node.js 24, and run **PaperSession.cmd** on a trading day after 07:00 IST and before 09:15. Use a fresh INDstocks access token only in the masked local prompt. Keep the computer awake. The hosted application is owner-private and its journal is separate.
+
+## Desktop and order-book research · v3
 
 A local, native Python application for researching Indian equity and contract order books, comparing index signals and running a forward paper journal. It never routes broker orders. No GPT API, Docker or web server is required.
 

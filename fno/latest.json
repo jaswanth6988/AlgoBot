@@ -1,0 +1,217 @@
+{
+  "stats": {
+    "days": 126,
+    "closed": 96,
+    "wins": 43,
+    "missed": 30,
+    "unresolved": 0,
+    "win_rate": 0.4479166666666667,
+    "interval": [
+      0.3523559393364158,
+      0.5474854093599193
+    ],
+    "profit_factor": 1.032,
+    "net": 2460.78,
+    "stress": -4164.29,
+    "drawdown": 24424.35,
+    "avg": 25.63,
+    "worst": -3298.12,
+    "fees": 6941.47,
+    "slippage": 6630.0,
+    "gross": 16032.25,
+    "score": -127.2053,
+    "reasons": {
+      "Filter": 18,
+      "Time": 8,
+      "Stop": 49,
+      "Target": 39,
+      "no weekly expiry": 4,
+      "Premium cap": 8
+    }
+  },
+  "extra": [
+    {
+      "day": "2026-09-28",
+      "action": "Straddle",
+      "expiry": "20260929",
+      "strike": 22850,
+      "p": 0.48955,
+      "ev": 342.82,
+      "status": "CLOSED",
+      "gross": -1176.5,
+      "fees": 121.85,
+      "slippage": 130.0,
+      "net": -1428.35,
+      "stress": -1558.25,
+      "reason": "Stop",
+      "exit_minute": 725
+    },
+    {
+      "day": "2026-09-30",
+      "action": "Call",
+      "expiry": "20261006",
+      "strike": 22700,
+      "p": 0.45741,
+      "ev": 400.7,
+      "status": "CLOSED",
+      "gross": -1040.0,
+      "fees": 75.05,
+      "slippage": 65.0,
+      "net": -1180.05,
+      "stress": -1245.0,
+      "reason": "Stop",
+      "exit_minute": 640
+    }
+  ],
+  "quarters": {
+    "2025 Q3": {
+      "days": 25,
+      "closed": 19,
+      "wins": 9,
+      "missed": 6,
+      "unresolved": 0,
+      "win_rate": 0.47368421052631576,
+      "interval": [
+        0.2732950548744854,
+        0.6829251748817489
+      ],
+      "profit_factor": 0.719,
+      "net": -3913.32,
+      "stress": -5212.36,
+      "drawdown": 6872.38,
+      "avg": -205.96,
+      "worst": -2186.63,
+      "fees": 1284.07,
+      "slippage": 1300.0,
+      "gross": -1329.25,
+      "score": -399.0897,
+      "reasons": {
+        "Filter": 6,
+        "Time": 3,
+        "Stop": 9,
+        "Target": 7
+      }
+    },
+    "2025 Q4": {
+      "days": 25,
+      "closed": 21,
+      "wins": 11,
+      "missed": 4,
+      "unresolved": 0,
+      "win_rate": 0.5238095238095238,
+      "interval": [
+        0.3236921790026675,
+        0.7165628770323705
+      ],
+      "profit_factor": 1.629,
+      "net": 8837.44,
+      "stress": 7473.48,
+      "drawdown": 6906.92,
+      "avg": 420.83,
+      "worst": -3107.06,
+      "fees": 1400.06,
+      "slippage": 1365.0,
+      "gross": 11602.5,
+      "score": 3.5565,
+      "reasons": {
+        "Target": 10,
+        "Stop": 9,
+        "no weekly expiry": 1,
+        "Filter": 3,
+        "Time": 2
+      }
+    },
+    "2026 Q1": {
+      "days": 24,
+      "closed": 15,
+      "wins": 6,
+      "missed": 9,
+      "unresolved": 0,
+      "win_rate": 0.4,
+      "interval": [
+        0.19824228082594664,
+        0.6425355724349229
+      ],
+      "profit_factor": 0.938,
+      "net": -912.04,
+      "stress": -1886.3,
+      "drawdown": 8851.79,
+      "avg": -60.8,
+      "worst": -2150.37,
+      "fees": 1051.79,
+      "slippage": 975.0,
+      "gross": 1114.75,
+      "score": -388.4856,
+      "reasons": {
+        "Target": 6,
+        "Stop": 9,
+        "Filter": 2,
+        "no weekly expiry": 2,
+        "Premium cap": 5
+      }
+    },
+    "2026 Q2": {
+      "days": 26,
+      "closed": 19,
+      "wins": 4,
+      "missed": 7,
+      "unresolved": 0,
+      "win_rate": 0.21052631578947367,
+      "interval": [
+        0.08507538491591575,
+        0.43334714240266087
+      ],
+      "profit_factor": 0.253,
+      "net": -17338.01,
+      "stress": -18766.97,
+      "drawdown": 17691.6,
+      "avg": -912.53,
+      "worst": -3298.12,
+      "fees": 1565.76,
+      "slippage": 1430.0,
+      "gross": -14342.25,
+      "score": -924.1912,
+      "reasons": {
+        "Stop": 14,
+        "no weekly expiry": 1,
+        "Premium cap": 3,
+        "Time": 1,
+        "Target": 4,
+        "Filter": 3
+      }
+    },
+    "2026 Q3": {
+      "days": 26,
+      "closed": 22,
+      "wins": 13,
+      "missed": 4,
+      "unresolved": 0,
+      "win_rate": 0.5909090909090909,
+      "interval": [
+        0.3873447738289381,
+        0.7674444033117963
+      ],
+      "profit_factor": 2.347,
+      "net": 15786.71,
+      "stress": 14227.86,
+      "drawdown": 4587.25,
+      "avg": 717.58,
+      "worst": -1923.73,
+      "fees": 1639.79,
+      "slippage": 1560.0,
+      "gross": 18986.5,
+      "score": 225.6514,
+      "reasons": {
+        "Stop": 8,
+        "Target": 12,
+        "Filter": 4,
+        "Time": 2
+      }
+    }
+  },
+  "block_interval": [
+    -33103.42,
+    38937.94
+  ],
+  "end": "2026-09-30"
+}

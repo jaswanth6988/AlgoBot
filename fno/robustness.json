@@ -1,0 +1,237 @@
+{
+  "fits": [
+    {
+      "month": "2025-07",
+      "last": "2025-06-30",
+      "n": 222
+    },
+    {
+      "month": "2025-08",
+      "last": "2025-07-30",
+      "n": 231
+    },
+    {
+      "month": "2025-09",
+      "last": "2025-08-25",
+      "n": 238
+    },
+    {
+      "month": "2025-10",
+      "last": "2025-09-29",
+      "n": 247
+    },
+    {
+      "month": "2025-11",
+      "last": "2025-10-29",
+      "n": 254
+    },
+    {
+      "month": "2025-12",
+      "last": "2025-11-26",
+      "n": 261
+    },
+    {
+      "month": "2026-01",
+      "last": "2025-12-31",
+      "n": 271
+    },
+    {
+      "month": "2026-02",
+      "last": "2026-01-28",
+      "n": 278
+    },
+    {
+      "month": "2026-03",
+      "last": "2026-02-25",
+      "n": 286
+    },
+    {
+      "month": "2026-04",
+      "last": "2026-03-25",
+      "n": 293
+    },
+    {
+      "month": "2026-05",
+      "last": "2026-04-29",
+      "n": 301
+    },
+    {
+      "month": "2026-06",
+      "last": "2026-05-27",
+      "n": 309
+    },
+    {
+      "month": "2026-07",
+      "last": "2026-06-29",
+      "n": 318
+    },
+    {
+      "month": "2026-08",
+      "last": "2026-07-29",
+      "n": 327
+    },
+    {
+      "month": "2026-09",
+      "last": "2026-08-31",
+      "n": 336
+    }
+  ],
+  "comparisons": {
+    "frozen": {
+      "stats": {
+        "days": 124,
+        "closed": 94,
+        "wins": 43,
+        "missed": 30,
+        "unresolved": 0,
+        "win_rate": 0.4574468085106383,
+        "interval": [
+          0.36038786252396654,
+          0.5578473257803949
+        ],
+        "profit_factor": 1.068,
+        "net": 5069.18,
+        "stress": -1361.04,
+        "drawdown": 24424.35,
+        "avg": 53.93,
+        "worst": -3298.12,
+        "fees": 6744.57,
+        "slippage": 6435.0,
+        "gross": 18248.75,
+        "score": -107.4394,
+        "reasons": {
+          "Filter": 18,
+          "Time": 8,
+          "Stop": 47,
+          "Target": 39,
+          "no weekly expiry": 4,
+          "Premium cap": 8
+        }
+      },
+      "interval": [
+        -30053.37,
+        42296.7
+      ],
+      "average_win_score": 0.47329,
+      "brier": 0.247402,
+      "net_without_top_three": -10001.77
+    },
+    "frozen_late": {
+      "stats": {
+        "days": 124,
+        "closed": 94,
+        "wins": 38,
+        "missed": 30,
+        "unresolved": 0,
+        "win_rate": 0.40425531914893614,
+        "interval": [
+          0.310700313212545,
+          0.505328860472268
+        ],
+        "profit_factor": 0.785,
+        "net": -17898.87,
+        "stress": -24329.18,
+        "drawdown": 30438.31,
+        "avg": -190.41,
+        "worst": -2985.47,
+        "fees": 6712.37,
+        "slippage": 6435.0,
+        "gross": -4751.5,
+        "score": -278.6415,
+        "reasons": {
+          "Filter": 18,
+          "Time": 8,
+          "Stop": 51,
+          "Target": 35,
+          "no weekly expiry": 4,
+          "Premium cap": 8
+        }
+      },
+      "interval": [
+        -49594.4,
+        14564.17
+      ],
+      "average_win_score": 0.47329,
+      "brier": 0.243484,
+      "net_without_top_three": -28118.62
+    },
+    "monthly": {
+      "stats": {
+        "days": 124,
+        "closed": 80,
+        "wins": 33,
+        "missed": 44,
+        "unresolved": 0,
+        "win_rate": 0.4125,
+        "interval": [
+          0.31105686511513087,
+          0.5219615887311698
+        ],
+        "profit_factor": 0.868,
+        "net": -8607.51,
+        "stress": -14063.49,
+        "drawdown": 17674.2,
+        "avg": -107.59,
+        "worst": -3107.06,
+        "fees": 5640.26,
+        "slippage": 5460.0,
+        "gross": 2492.75,
+        "score": -192.1842,
+        "reasons": {
+          "Filter": 28,
+          "Time": 7,
+          "Stop": 44,
+          "Target": 29,
+          "no weekly expiry": 4,
+          "Premium cap": 12
+        }
+      },
+      "interval": [
+        -34288.72,
+        17466.4
+      ],
+      "average_win_score": 0.47911,
+      "brier": 0.253642,
+      "net_without_top_three": -19296.47
+    },
+    "monthly_late": {
+      "stats": {
+        "days": 124,
+        "closed": 80,
+        "wins": 29,
+        "missed": 44,
+        "unresolved": 0,
+        "win_rate": 0.3625,
+        "interval": [
+          0.26570633724259446,
+          0.47189409023016365
+        ],
+        "profit_factor": 0.647,
+        "net": -27191.12,
+        "stress": -32647.12,
+        "drawdown": 33935.02,
+        "avg": -339.89,
+        "worst": -2985.47,
+        "fees": 5617.62,
+        "slippage": 5460.0,
+        "gross": -16113.5,
+        "score": -341.4449,
+        "reasons": {
+          "Filter": 28,
+          "Time": 7,
+          "Stop": 47,
+          "Target": 26,
+          "no weekly expiry": 4,
+          "Premium cap": 12
+        }
+      },
+      "interval": [
+        -56072.23,
+        684.11
+      ],
+      "average_win_score": 0.47911,
+      "brier": 0.245669,
+      "net_without_top_three": -36992.43
+    }
+  }
+}

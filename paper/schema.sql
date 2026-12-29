@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS sessions (
+  day TEXT NOT NULL PRIMARY KEY,
+  version INTEGER NOT NULL,
+  saved INTEGER NOT NULL,
+  record TEXT NOT NULL
+);
