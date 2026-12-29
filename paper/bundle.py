@@ -7,7 +7,7 @@ ROOT=Path(__file__).resolve().parent
 
 def build():
     report=json.loads((ROOT.parent/'fno'/'report.json').read_text())
-    for key in ['latest','robustness','extended','friction','patterns']:
+    for key in ['latest','robustness','extended','friction','patterns','lab']:
         report[key]=json.loads((ROOT.parent/'fno'/(key+'.json')).read_text())
     if report['options']['ml_pick']!='ML profit' or report['protocol']['size']!=65:
         raise ValueError('Model incompatible. Review the forward rule.')

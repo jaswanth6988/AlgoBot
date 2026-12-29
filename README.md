@@ -1,6 +1,6 @@
 # AlgoBot · NIFTY F&O paper desk
 
-The **paper desk** shows historical results, the current simulated position and a decision journal. The pattern explorer compares the morning NIFTY path with earlier sessions. All orders are simulated. [Setup, results and data guide](docs/FNO.md)
+The **paper desk** shows historical results, the current simulated position and a decision journal. The pattern explorer compares the morning NIFTY path with earlier sessions. The web desk and default terminal mode simulate all trades. [Setup, results and data guide](docs/FNO.md)
 
 ![AlgoBot paper desk with historical NIFTY options results](docs/paper-desk.png)
 
@@ -15,6 +15,18 @@ Install [Node.js 24 LTS](https://nodejs.org/) or newer. No broker token is neede
 On the desk, switch between options and futures, turn on **2× slippage**, or select **Drawdown**. Hover over the chart or use the arrow keys. Select a date in the options journal to compare the model’s six basket estimates with the later simulations. **Patterns** filters by price movement. **Research** compares strategies and lets you change simulated costs.
 
 For forward **options** monitoring, connect on a trading day after 07:00 IST and before 09:15. Use a fresh INDstocks token only in the private connection dialog. Keep the tab visible and the computer awake. The separate terminal launcher **PaperSession.cmd** requires Python 3.11+ and Node.js 24 and shares the local journal. Run only one monitor. A hosted deployment has a separate journal.
+
+## Execution modes
+
+**Paper is the default.** `python paper/run.py` and `python paper/run.py --paper` both simulate orders. **PaperDesk.cmd** and **PaperSession.cmd** always use paper mode. They do not switch to real orders when you fund your account.
+
+A separate supervised terminal command can submit **one real NSE NIFTY long option order** with linked price triggers after a budget check and typed confirmation. It requires a registered static IP and NSE F&O access. It has been tested only with a simulated broker. Cancellation and time exits require you to act in INDmoney. [Read the real-order limits and recovery guide](docs/LIVE.md).
+
+## AI and strategy research
+
+Ridge regression estimates net rupees and logistic regression scores wins. A nearest-neighbour comparison describes similar mornings. All inference is local to the application, with no GPT or external AI service.
+
+**Research → Options → Strategy lab** compares 1,048,576 parameter settings across eight signal families. The selection winner lost ₹50,557.26 on later dates. Quarterly reselection lost ₹17,519.03. All experimental strategies remain separate from the order path. [Read the study and results](docs/LAB.md).
 
 ## Read the risk first
 

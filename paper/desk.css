@@ -257,3 +257,9 @@ summary{cursor:pointer;display:list-item}
 @media(prefers-reduced-motion:reduce){
  button,select,summary,tr{transition:none}
 }
+.lab-controls{margin-top:20px;border-top:1px solid var(--border);padding:16px 0 0;font-size:14px;font-weight:550}
+#labResult details{margin-top:6px}
+#lab summary{font-size:14px;color:var(--green)}
+#lab summary:hover{text-decoration:underline}
+#lab .row{max-width:540px}
+#allFamilies{padding-bottom:0;border-bottom:none}

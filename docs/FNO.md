@@ -1,6 +1,6 @@
 # AlgoBot · Indian F&O paper trial
 
-This is an experiment in NIFTY index options. The application can poll a real data feed, choose a position, simulate entry and exit, and save a private journal. There is no broker order route or live switch. The weekly calendar, one planned entry, five-minute trigger checks and internet polling make this a slow intraday strategy. It does not do high-frequency execution.
+This is an experiment in NIFTY index options. The application can poll a real data feed, choose a position, simulate entry and exit, and save a private journal. The browser, worker and default terminal runner have no broker order route. A separate [supervised terminal command](LIVE.md) can submit a real order. See the [strategy lab](LAB.md) for the additional experiments. The weekly calendar, one planned entry, five-minute trigger checks and internet polling make this a slow intraday strategy. It does not do high-frequency execution.
 
 ## Run one session
 

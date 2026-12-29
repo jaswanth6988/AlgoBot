@@ -431,9 +431,49 @@ function comparison(data,pick){
     const a=[clean(k),v.closed,v.wins,rate(v.win_rate),cash(v.net),cash(v.stress),money(v.drawdown),v.unresolved];a.hot=k===pick;return a;
   }));
 }
+function showLab(){
+  const lab=report.lab;
+  const menu=$('labFamily');
+  if(!menu.options.length){
+    fillSelect(menu,lab.families.map(f=>[f.family,f.family]));
+    menu.value=lab.selected;
+  }
+  const chosen=lab.families.find(f=>f.family===lab.selected);
+  $('labSummary').innerHTML='<div class="facts">'+
+    fact('Configurations',num(lab.configurations))+fact('Distinct entry paths',num(lab.distinct_entry_paths))+
+    fact('Eligible configurations',num(lab.eligible))+fact('Later sessions',num(lab.test))+'</div>'+
+    intro(clean(chosen.family)+' ranked first during selection. Its net went from '+cash(chosen.validation.net,2)+
+      ' in that period to '+cash(chosen.test.net,2)+' on later dates. The search used all weekdays. Many settings produced the same trades.');
+  const f=lab.families.find(r=>r.family===menu.value);
+  const netLabels=['Period','Net','Wins / closed','2× slippage','5 min late','Late at 2×','Drawdown'];
+  const period=(label,row)=>[clean(label),cash(row.net,2),row.wins+' / '+row.closed,cash(row.stress,2),
+    cash(row.late_net,2),cash(row.late_stress,2),money(row.drawdown)];
+  $('labResult').innerHTML=table(netLabels,[
+    period('Selection',f.validation),period('Later dates',f.test)])+
+    intro('Later dates · '+date(lab.start)+' – '+date(lab.end)+' · Net after removing the three best trades '+cash(f.test.without_three_best,2)+
+      '. The 95% resampling range is '+f.test.block_interval.map(v=>money(v)).join(' to ')+'. It excludes the effect of searching many rules.')+
+    '<details><summary>Entry and exit settings</summary>'+
+    row('Direction',clean(f.orientation))+row('Minimum signal strength',f.strength_percentile?'Above percentile '+f.strength_percentile:'Any nonzero signal')+
+    ['Days to expiry','Straddle / spot','Premium change','Absolute spot move'].map((name,i)=>row(name,clean(f.bands[i]))).join('')+
+    row('Target / loss trigger',money(f.take)+' / '+money(-f.stop))+row('Time exit',time(f.end)+' IST')+
+    intro('Bands use 2023 observations. Selection ran from January 2024 through June 2025. The model buys a call for a positive direction and a put for a negative direction. Fade reverses the direction. Each entry uses one lot with a ₹25,000 premium cap.')+'</details>';
+  const walk=lab.quarterly;
+  $('quarterlyTest').innerHTML=intro('At the start of each quarter, rerank the same rules using only the previous 18 months. Skip the quarter if no score is positive.')+
+    table(['Start','Family','History through','Closed','Net','2× slippage'],walk.periods.map(p=>[
+      date(p.start),clean(p.family),date(p.last_used),p.closed,cash(p.net,2),cash(p.stress,2)]))+
+    intro('Across '+walk.total.closed+' closed trades, quarterly selection returned '+cash(walk.total.net,2)+
+      '. With an extra five minutes of entry delay it returned '+cash(walk.total.late_net,2)+'.');
+  $('labTable').innerHTML=table(['Family',...netLabels.slice(1)],lab.families.map(item=>{
+    const cells=period(item.family,item.test);
+    cells.hot=item.family===lab.selected;
+    return cells;
+  }))+intro('Each row shows the family’s selection winner on later dates. The highlighted family ranked first before those outcomes were calculated. Earlier research already examined these dates. No experimental rule is enabled for trading.');
+}
+
 function research(){
   const m=model(),stats=topline(m),o=kind==='options',key=$('sample').value;
-  $('costPanel').hidden=!o;if(o)showCosts();
+  $('lab').hidden=$('costPanel').hidden=!o;
+  if(o){showCosts();showLab()}
   $('range').textContent='Model check  ·  '+date(m.test_start)+' – '+date(o?report.latest.end:m.test_end);
   $('audit').innerHTML='<div class="facts">'+fact('Win rate',rate(stats.win_rate))+fact('Win interval',stats.interval.map(rate).join(' – '))+
     fact('Net',cash(stats.net))+fact('Worst trade',cash(stats.worst))+fact('Profit factor',num(stats.profit_factor,3))+'</div>'+
@@ -628,6 +668,7 @@ document.addEventListener('click',e=>{
 $('patternFilter').onchange=patternDays;
 $('scanDay').onchange=showScan;
 $('cost').onchange=showCosts;
+$('labFamily').onchange=showLab;
 $('fullJournal').onclick=()=>{
   $('journalType').value=current?.decision&&liveChart?'current':kind;
   $('outcome').value='all';$('basket').value='';

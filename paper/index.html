@@ -85,6 +85,14 @@
   <div class="between title"><div><h1>Strategy results</h1><div id="range" class="sub"></div></div>
     <div class="switch"><button data-kind="options" class="active" aria-pressed="true">Options</button><button data-kind="futures" aria-pressed="false">Futures</button></div></div>
   <article class="card"><h2>Model check</h2><div id="audit"></div></article>
+  <article class="card spaced" id="lab">
+    <div class="between"><h2><i data-icon="flask"></i>Strategy lab</h2><span class="badge">Research only</span></div>
+    <div id="labSummary"></div>
+    <div class="between lab-controls"><label for="labFamily">Explore a strategy family</label><select id="labFamily"></select></div>
+    <div id="labResult" aria-live="polite"></div>
+    <details id="walkForward"><summary>Quarterly selection test</summary><div id="quarterlyTest"></div></details>
+    <details id="allFamilies"><summary>Compare all eight families</summary><div id="labTable"></div></details>
+  </article>
   <article class="card spaced" id="costPanel"><div class="between"><h2>Slippage test</h2>
     <label>Cost per unit per fill <select id="cost"></select></label></div><div id="costResult"></div></article>
   <article class="card spaced"><div class="between"><h2>Strategy comparison</h2><select id="sample" aria-label="Evaluation period"><option value="holdout">Test dates</option><option value="validation">Selection dates</option><option value="other_weekdays">Other weekdays</option></select></div>
@@ -114,6 +122,10 @@
   <h2>4 &nbsp; Inspect the result</h2>
   <p>At 10:10 the paper bot checks each selected leg, price, size and spread, then simulates one basket. It marks that position at the opposite side of the book. Five-minute checkpoints can trigger a target or stop for the next checkpoint. The time exit starts at 15:05. After 15:15, an open basket stays unresolved. A manual stop is final for that date.</p>
   <p>The paper session uses the machine-learning options model. Futures are research only. Mondays and Wednesdays match the primary research schedule. Tuesdays, Thursdays and Fridays collect observations only. A paper trade is never a broker order.</p>
+  <h2>Which model makes the decision?</h2>
+  <p>The desk runs two local statistical models per basket. Ridge regression estimates net profit after costs. Logistic regression estimates the chance of a win. The highest positive net estimate wins. Pattern matches and Strategy lab results are for comparison only. No chat model or paid AI API is used.</p>
+  <h2>Paper and real orders</h2>
+  <p>This web desk has no order route. The default terminal runner also simulates trades. A separate supervised terminal mode can send a real, single-lot NIFTY order after explicit confirmation. See docs/LIVE.md in the project. Ending a paper session cannot cancel or close a broker order.</p>
   <h2>Privacy and limits</h2>
   <p><a href="https://github.com/jaswanth6988/AlgoBot/blob/main/docs/FNO.md" target="_blank" rel="noreferrer">Open the setup and research guide</a></p>
   <p>Keep the desk private. The tab keeps the token in memory. The local desk uses loopback on your device. A hosted desk sends the token over HTTPS to its private worker. Both request market data over HTTPS. The app does not write it to the database. The database stores sampled market values, signals and paper outcomes. An INDstocks token may have broader privileges elsewhere. Revoke it with the broker if exposed.</p>
